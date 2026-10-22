@@ -10,7 +10,7 @@ import { puede, type Permiso } from "./permisos";
 export type ModuloId =
   | "nucleo" | "flota" | "reservas" | "calendario" | "tripulacion" | "comisiones" | "nomina" | "asistencia" | "cuentas" | "gastos" | "ingresos"
   // Ya forman parte de los planes, pero aún no están construidos (proximamente: true)
-  | "horarios" | "inventario" | "transporte" | "facturacion" | "conciliacion" | "reportes" | "actividades";
+  | "horarios" | "inventario" | "transporte" | "facturacion" | "conciliacion" | "reportes" | "actividades" | "buceo" | "pesca";
 
 export type ModuloDef = {
   id: ModuloId;
@@ -158,6 +158,20 @@ export const MODULOS: Record<ModuloId, ModuloDef> = {
     requiere: ["reservas"],
     nav: [{ href: "/actividades", etiqueta: "Actividades", permiso: "actividades:ver" }],
   },
+  buceo: {
+    id: "buceo",
+    nombre: "Buceo",
+    descripcion: "Inmersiones y cursos con su salida y su cupo: certificación y exención de cada buceador, y renta de equipo y tanques con inventario.",
+    requiere: ["reservas"],
+    nav: [{ href: "/buceo", etiqueta: "Buceo", permiso: "buceo:ver" }],
+  },
+  pesca: {
+    id: "pesca",
+    nombre: "Pesca",
+    descripcion: "Salidas de pesca por persona o por grupo, con bitácora de capturas por especie, zonas de pesca y temporadas de veda.",
+    requiere: ["reservas"],
+    nav: [{ href: "/pesca", etiqueta: "Pesca", permiso: "pesca:ver" }],
+  },
   calendario: {
     id: "calendario",
     nombre: "Calendario",
@@ -167,7 +181,7 @@ export const MODULOS: Record<ModuloId, ModuloDef> = {
   },
 };
 
-export const ORDEN_NAV: ModuloId[] = ["nucleo", "calendario", "horarios", "inventario", "transporte", "facturacion", "reservas", "ingresos", "gastos", "cuentas", "conciliacion", "reportes", "tripulacion", "comisiones", "asistencia", "nomina", "flota", "actividades"];
+export const ORDEN_NAV: ModuloId[] = ["nucleo", "calendario", "horarios", "inventario", "transporte", "facturacion", "reservas", "ingresos", "gastos", "cuentas", "conciliacion", "reportes", "tripulacion", "comisiones", "asistencia", "nomina", "flota", "actividades", "buceo", "pesca"];
 
 /** Lo que incluye cada plan, en el orden y con los nombres con que se vende. Cada plan incluye todo lo
  *  anterior. Una característica puede cubrir varios módulos (p. ej. el calendario necesita las reservas). */
@@ -193,6 +207,8 @@ export const PLANES: Record<Plan, PlanDef> = {
       { etiqueta: "Equipo", modulos: ["tripulacion"] },
       { etiqueta: "Transporte", modulos: ["transporte"] },
       { etiqueta: "Actividades y experiencias", modulos: ["actividades"] },
+      { etiqueta: "Buceo", modulos: ["buceo"] },
+      { etiqueta: "Pesca", modulos: ["pesca"] },
       { etiqueta: "Facturación", modulos: ["facturacion"] },
     ],
   },
@@ -289,6 +305,17 @@ export const GRUPOS_NAV: SeccionDef[][] = [
     { id: "actividades", etiqueta: "Actividades", entradas: [
       { href: "/actividades", etiqueta: "Catálogo", modulo: "actividades", permiso: "actividades:ver" },
       { href: "/actividades/salidas", etiqueta: "Salidas", modulo: "actividades", permiso: "actividades:ver" },
+    ] },
+    { id: "buceo", etiqueta: "Buceo", entradas: [
+      { href: "/buceo", etiqueta: "Catálogo", modulo: "buceo", permiso: "buceo:ver" },
+      { href: "/buceo/salidas", etiqueta: "Salidas", modulo: "buceo", permiso: "buceo:ver" },
+      { href: "/buceo/equipo", etiqueta: "Equipo", modulo: "buceo", permiso: "buceo:ver" },
+    ] },
+    { id: "pesca", etiqueta: "Pesca", entradas: [
+      { href: "/pesca", etiqueta: "Catálogo", modulo: "pesca", permiso: "pesca:ver" },
+      { href: "/pesca/salidas", etiqueta: "Salidas", modulo: "pesca", permiso: "pesca:ver" },
+      { href: "/pesca/especies", etiqueta: "Especies", modulo: "pesca", permiso: "pesca:ver" },
+      { href: "/pesca/zonas", etiqueta: "Zonas", modulo: "pesca", permiso: "pesca:ver" },
     ] },
   ],
   [

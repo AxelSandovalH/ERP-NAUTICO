@@ -1,10 +1,11 @@
 import { Campo, Input, Select, Textarea } from "../ui";
 
-type Valores = { actividadId?: string; fecha?: string; hora?: string; cupo?: number; precioCentavos?: number; embarcacionId?: string | null; guiaId?: string | null; notas?: string | null };
+type Valores = { zonaPescaId?: string | null; actividadId?: string; fecha?: string; hora?: string; cupo?: number; precioCentavos?: number; embarcacionId?: string | null; guiaId?: string | null; notas?: string | null };
 
 /** `actividades` solo se pasa al programar (al editar, la actividad no cambia). */
-export function CamposSalida({ actividades, embarcaciones, guias, v = {} }: {
-  actividades?: { id: string; nombre: string }[]; embarcaciones: { id: string; nombre: string; capacidad: number }[]; guias: { id: string; nombre: string }[]; v?: Valores;
+export function CamposSalida({ actividades, embarcaciones, guias, zonas, v = {} }: {
+  actividades?: { id: string; nombre: string }[]; embarcaciones: { id: string; nombre: string; capacidad: number }[]; guias: { id: string; nombre: string }[];
+  /** Solo en pesca */ zonas?: { id: string; nombre: string }[]; v?: Valores;
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -32,6 +33,14 @@ export function CamposSalida({ actividades, embarcaciones, guias, v = {} }: {
           {guias.map((g) => <option key={g.id} value={g.id}>{g.nombre}</option>)}
         </Select>
       </Campo>
+      {zonas && (
+        <Campo etiqueta="Zona de pesca">
+          <Select name="zonaPescaId" defaultValue={v.zonaPescaId ?? ""}>
+            <option value="">Sin zona</option>
+            {zonas.map((z) => <option key={z.id} value={z.id}>{z.nombre}</option>)}
+          </Select>
+        </Campo>
+      )}
       <Campo etiqueta="Notas" className="sm:col-span-2"><Textarea name="notas" defaultValue={v.notas ?? ""} /></Campo>
     </div>
   );

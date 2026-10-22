@@ -80,6 +80,12 @@ model Tenant {
   salidasActividad     SalidaActividad[]
   reservasActividad    ReservaActividad[]
   pagosActividad       PagoActividad[]
+  buceadores           Buceador[]
+  equiposBuceo         EquipoBuceo[]
+  asignacionesEquipo   AsignacionEquipoBuceo[]
+  especiesPesca        EspeciePesca[]
+  zonasPesca           ZonaPesca[]
+  capturasPesca        CapturaPesca[]
   traspasos            Traspaso[]
   ajusteCuentas        AjusteCuenta[]
   arqueoCuentas        ArqueoCuenta[]
@@ -1377,28 +1383,34 @@ enum EstadoSalidaActividad {
 }
 
 model Actividad {
-  id             String   @id @default(cuid())
-  tenantId       String
-  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  nombre         String
-  descripcion    String?
-  duracionMin    Int
+  id              String        @id @default(cuid())
+  /// Los módulos Actividades, Buceo y Pesca comparten el motor de salidas, cupo y cobros: cada uno ve solo su tipo
+  tipo            TipoActividad @default(GENERAL)
+  /// Solo buceo: certificación mínima para tomarla y profundidad máxima
+  nivelMinimo     NivelBuceo?
+  profundidadMaxM Int?
+  tenantId        String
+  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  nombre          String
+  descripcion     String?
+  duracionMin     Int
   /// Precio por persona
-  precioCentavos Int
+  precioCentavos  Int
   /// Lugares por salida (se copia a cada salida y ahí se puede ajustar)
-  cupo           Int
-  color          String   @default("#0ea5e9")
-  puntoEncuentro String?
-  activa         Boolean  @default(true)
+  cupo            Int
+  color           String        @default("#0ea5e9")
+  puntoEncuentro  String?
+  activa          Boolean       @default(true)
   /// Foto: ruta en el bucket público "fotos-flota" (<tenantId>/<actividadId>/<id>.jpg)
-  fotoRuta       String?
-  notas          String?
-  creadoEn       DateTime @default(now())
+  fotoRuta        String?
+  notas           String?
+  creadoEn        DateTime      @default(now())
 
   salidas SalidaActividad[]
 
   @@unique([tenantId, nombre])
   @@index([tenantId])
+  @@index([tenantId, tipo])
 }
 
 model SalidaActividad {
@@ -1417,11 +1429,16 @@ model SalidaActividad {
   embarcacion    Embarcacion?          @relation(fields: [embarcacionId], references: [id], onDelete: SetNull)
   guiaId         String?
   guia           Tripulante?           @relation(fields: [guiaId], references: [id], onDelete: SetNull)
+  /// Solo pesca: zona donde se pesca
+  zonaPescaId    String?
+  zonaPesca      ZonaPesca?            @relation(fields: [zonaPescaId], references: [id], onDelete: SetNull)
   estado         EstadoSalidaActividad @default(PROGRAMADA)
   notas          String?
   creadoEn       DateTime              @default(now())
 
-  reservas ReservaActividad[]
+  reservas           ReservaActividad[]
+  asignacionesEquipo AsignacionEquipoBuceo[]
+  capturas           CapturaPesca[]
 
   @@index([tenantId, fecha])
   @@index([embarcacionId, fecha])
@@ -1450,7 +1467,9 @@ model ReservaActividad {
   creadoEn               DateTime        @default(now())
   actualizadoEn          DateTime        @updatedAt
 
-  pagos PagoActividad[]
+  pagos      PagoActividad[]
+  buceadores Buceador[]
+  capturas   CapturaPesca[]
 
   @@unique([tenantId, folio])
   @@index([tenantId, salidaId])
@@ -1472,4 +1491,163 @@ model PagoActividad {
 
   @@index([tenantId])
   @@index([reservaActividadId])
+}
+
+// ─── MÓDULOS BUCEO Y PESCA ───────────────────────────────────────────────────
+// Usan el mismo motor que Actividades (salidas con cupo, reservas por persona, cobros, embarcación y guía),
+// separado por `Actividad.tipo`, y agregan sus datos propios.
+
+enum TipoActividad {
+  GENERAL
+  BUCEO
+  PESCA
+}
+
+enum NivelBuceo {
+  SIN_CERTIFICACION
+  OPEN_WATER
+  ADVANCED
+  RESCUE
+  DIVEMASTER
+  INSTRUCTOR
+}
+
+enum TipoEquipoBuceo {
+  CHALECO
+  REGULADOR
+  TRAJE
+  ALETAS
+  MASCARA
+  TANQUE
+  OTRO
+}
+
+enum EstadoEquipoBuceo {
+  DISPONIBLE
+  MANTENIMIENTO
+  BAJA
+}
+
+/// Cada buceador de una reserva: su certificación, su ficha médica y su exención de responsabilidad
+model Buceador {
+  id                  String           @id @default(cuid())
+  tenantId            String
+  tenant              Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reservaActividadId  String
+  reserva             ReservaActividad @relation(fields: [reservaActividadId], references: [id], onDelete: Cascade)
+  nombre              String
+  nivel               NivelBuceo       @default(SIN_CERTIFICACION)
+  agencia             String?
+  numeroCertificacion String?
+  ultimaInmersion     DateTime?        @db.Date
+  fichaMedicaOk       Boolean          @default(false)
+  exencionFirmada     Boolean          @default(false)
+  exencionFirmadaEn   DateTime?
+  talla               String?
+  notas               String?
+  creadoEn            DateTime         @default(now())
+
+  equipos AsignacionEquipoBuceo[]
+
+  @@index([tenantId])
+  @@index([reservaActividadId])
+}
+
+/// Equipo de renta con inventario: chalecos, reguladores, trajes, tanques…
+model EquipoBuceo {
+  id              String            @id @default(cuid())
+  tenantId        String
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tipo            TipoEquipoBuceo
+  codigo          String
+  talla           String?
+  descripcion     String?
+  /// Solo tanques: aire o nitrox (p. ej. "Nitrox 32")
+  mezcla          String?
+  estado          EstadoEquipoBuceo @default(DISPONIBLE)
+  /// Próxima revisión o mantenimiento (en tanques, la prueba hidrostática)
+  proximaRevision DateTime?         @db.Date
+  notas           String?
+  creadoEn        DateTime          @default(now())
+
+  asignaciones AsignacionEquipoBuceo[]
+
+  @@unique([tenantId, codigo])
+  @@index([tenantId])
+}
+
+model AsignacionEquipoBuceo {
+  id         String          @id @default(cuid())
+  tenantId   String
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  salidaId   String
+  salida     SalidaActividad @relation(fields: [salidaId], references: [id], onDelete: Cascade)
+  buceadorId String
+  buceador   Buceador        @relation(fields: [buceadorId], references: [id], onDelete: Cascade)
+  equipoId   String
+  equipo     EquipoBuceo     @relation(fields: [equipoId], references: [id], onDelete: Cascade)
+  creadoEn   DateTime        @default(now())
+
+  @@unique([salidaId, equipoId])
+  @@index([tenantId])
+  @@index([buceadorId])
+  @@index([equipoId])
+}
+
+model EspeciePesca {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  nombre           String
+  nombreCientifico String?
+  /// Veda: meses (1–12) en los que no se puede capturar; puede cruzar el año (p. ej. 11 a 2)
+  vedaDesdeMes     Int?
+  vedaHastaMes     Int?
+  /// Talla mínima legal o de la casa; lo más chico solo se registra liberado
+  tallaMinimaCm    Int?
+  notas            String?
+  activa           Boolean  @default(true)
+  creadoEn         DateTime @default(now())
+
+  capturas CapturaPesca[]
+
+  @@unique([tenantId, nombre])
+  @@index([tenantId])
+}
+
+model ZonaPesca {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  nombre      String
+  descripcion String?
+  activa      Boolean  @default(true)
+  creadoEn    DateTime @default(now())
+
+  salidas SalidaActividad[]
+
+  @@unique([tenantId, nombre])
+  @@index([tenantId])
+}
+
+model CapturaPesca {
+  id                 String            @id @default(cuid())
+  tenantId           String
+  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  salidaId           String
+  salida             SalidaActividad   @relation(fields: [salidaId], references: [id], onDelete: Cascade)
+  /// Quién la capturó (la reserva), si se sabe
+  reservaActividadId String?
+  reserva            ReservaActividad? @relation(fields: [reservaActividadId], references: [id], onDelete: SetNull)
+  especieId          String
+  especie            EspeciePesca      @relation(fields: [especieId], references: [id])
+  cantidad           Int               @default(1)
+  pesoGramos         Int?
+  tallaCm            Int?
+  liberada           Boolean           @default(false)
+  notas              String?
+  registradaEn       DateTime          @default(now())
+
+  @@index([tenantId, salidaId])
+  @@index([especieId])
 }

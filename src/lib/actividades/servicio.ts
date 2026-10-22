@@ -1,4 +1,4 @@
-import type { MetodoPago, OrigenReserva } from "@prisma/client";
+import type { MetodoPago, NivelBuceo, OrigenReserva, TipoActividad } from "@prisma/client";
 import { siguienteFolio, type Tx } from "@/lib/db/tenant";
 import { aDate, aIso, esIso, sumarDias } from "@/lib/fechas";
 import { cancelarIngresoDePagoActividad, ingresoDePagoActividad } from "@/lib/finanzas/servicio";
@@ -11,7 +11,28 @@ export class ErrorActividades extends Error {}
 
 export type EntradaActividad = {
   nombre: string; descripcion?: string; duracionMin: number; precioCentavos: number; cupo: number; color?: string; puntoEncuentro?: string; notas?: string; activa?: boolean;
+  /** Módulo al que pertenece (Actividades, Buceo o Pesca). Al editar debe coincidir con el de la actividad. */
+  tipo?: TipoActividad;
+  /** Solo buceo */
+  nivelMinimo?: NivelBuceo | null; profundidadMaxM?: number | null;
 };
+
+// ─── a qué módulo pertenece cada cosa ────────────────────────────────────────
+
+type Referencia = { actividadId?: string; salidaId?: string; reservaId?: string; pagoId?: string };
+
+async function tipoDe(tx: Tx, r: Referencia): Promise<TipoActividad | null> {
+  if (r.actividadId) return (await tx.actividad.findUnique({ where: { id: r.actividadId }, select: { tipo: true } }))?.tipo ?? null;
+  if (r.salidaId) return (await tx.salidaActividad.findUnique({ where: { id: r.salidaId }, select: { actividad: { select: { tipo: true } } } }))?.actividad.tipo ?? null;
+  if (r.reservaId) return (await tx.reservaActividad.findUnique({ where: { id: r.reservaId }, select: { salida: { select: { actividad: { select: { tipo: true } } } } } }))?.salida.actividad.tipo ?? null;
+  if (r.pagoId) return (await tx.pagoActividad.findUnique({ where: { id: r.pagoId }, select: { reserva: { select: { salida: { select: { actividad: { select: { tipo: true } } } } } } } }))?.reserva.salida.actividad.tipo ?? null;
+  return null;
+}
+
+/** Cada módulo solo toca lo suyo: una salida de pesca no se edita desde Buceo aunque se conozca su id. */
+export async function exigirTipo(tx: Tx, tipo: TipoActividad, r: Referencia) {
+  if ((await tipoDe(tx, r)) !== tipo) throw new ErrorActividades("No existe.");
+}
 
 export async function guardarActividad(tx: Tx, tenantId: string, id: string | null, e: EntradaActividad) {
   const nombre = e.nombre.trim();
@@ -19,15 +40,18 @@ export async function guardarActividad(tx: Tx, tenantId: string, id: string | nu
   if (err) throw new ErrorActividades(err);
   if (e.color && !/^#[0-9a-fA-F]{6}$/.test(e.color)) throw new ErrorActividades("Color inválido.");
   if (await tx.actividad.findFirst({ where: { nombre, ...(id ? { id: { not: id } } : {}) }, select: { id: true } })) throw new ErrorActividades("Ya tienes una actividad con ese nombre.");
+  if (e.profundidadMaxM != null && (!Number.isInteger(e.profundidadMaxM) || e.profundidadMaxM < 1 || e.profundidadMaxM > 150)) throw new ErrorActividades("La profundidad máxima debe ser de 1 a 150 metros.");
   const datos = {
     nombre, descripcion: e.descripcion?.trim() || null, duracionMin: e.duracionMin, precioCentavos: e.precioCentavos, cupo: e.cupo,
     puntoEncuentro: e.puntoEncuentro?.trim() || null, notas: e.notas?.trim() || null, ...(e.color ? { color: e.color } : {}),
+    ...(e.nivelMinimo === undefined ? {} : { nivelMinimo: e.nivelMinimo }), ...(e.profundidadMaxM === undefined ? {} : { profundidadMaxM: e.profundidadMaxM }),
   };
   if (id) {
-    if (!(await tx.actividad.findUnique({ where: { id }, select: { id: true } }))) throw new ErrorActividades("La actividad no existe.");
+    const previa = await tx.actividad.findUnique({ where: { id }, select: { tipo: true } });
+    if (!previa || (e.tipo && previa.tipo !== e.tipo)) throw new ErrorActividades("La actividad no existe.");
     return tx.actividad.update({ where: { id }, data: { ...datos, ...(e.activa === undefined ? {} : { activa: e.activa }) } });
   }
-  return tx.actividad.create({ data: { tenantId, ...datos } });
+  return tx.actividad.create({ data: { tenantId, ...datos, ...(e.tipo ? { tipo: e.tipo } : {}) } });
 }
 
 // ─── salidas ─────────────────────────────────────────────────────────────────
@@ -68,7 +92,7 @@ async function validarRecursos(tx: Tx, r: Recursos, excluirSalidaId: string | nu
   }
 }
 
-export type EntradaSalida = { actividadId: string; fecha: string; inicioMin: number; cupo?: number; precioCentavos?: number; embarcacionId?: string | null; guiaId?: string | null; notas?: string };
+export type EntradaSalida = { actividadId: string; fecha: string; inicioMin: number; cupo?: number; precioCentavos?: number; embarcacionId?: string | null; guiaId?: string | null; zonaPescaId?: string | null; notas?: string };
 
 export async function programarSalida(tx: Tx, tenantId: string, e: EntradaSalida) {
   const act = await tx.actividad.findUnique({ where: { id: e.actividadId } });
@@ -78,12 +102,13 @@ export async function programarSalida(tx: Tx, tenantId: string, e: EntradaSalida
   const err = errorDeSalida(datos);
   if (err) throw new ErrorActividades(err);
   await validarRecursos(tx, { ...datos, embarcacionId: e.embarcacionId, guiaId: e.guiaId }, null);
+  if (e.zonaPescaId && !(await tx.zonaPesca.findUnique({ where: { id: e.zonaPescaId }, select: { id: true } }))) throw new ErrorActividades("La zona de pesca no existe.");
   return tx.salidaActividad.create({
-    data: { tenantId, actividadId: act.id, fecha: aDate(e.fecha), inicioMin: datos.inicioMin, finMin: datos.finMin, cupo: datos.cupo, precioCentavos: datos.precioCentavos, embarcacionId: e.embarcacionId || null, guiaId: e.guiaId || null, notas: e.notas?.trim() || null },
+    data: { tenantId, actividadId: act.id, fecha: aDate(e.fecha), inicioMin: datos.inicioMin, finMin: datos.finMin, cupo: datos.cupo, precioCentavos: datos.precioCentavos, embarcacionId: e.embarcacionId || null, guiaId: e.guiaId || null, zonaPescaId: e.zonaPescaId || null, notas: e.notas?.trim() || null },
   });
 }
 
-export type CambiosSalida = { fecha?: string; inicioMin?: number; cupo?: number; precioCentavos?: number; embarcacionId?: string | null; guiaId?: string | null; notas?: string };
+export type CambiosSalida = { fecha?: string; inicioMin?: number; cupo?: number; precioCentavos?: number; embarcacionId?: string | null; guiaId?: string | null; zonaPescaId?: string | null; notas?: string };
 
 export async function editarSalida(tx: Tx, id: string, c: CambiosSalida) {
   const s = await tx.salidaActividad.findUnique({ where: { id }, include: { reservas: { select: { pax: true, estado: true } } } });
@@ -99,9 +124,13 @@ export async function editarSalida(tx: Tx, id: string, c: CambiosSalida) {
   const embarcacionId = c.embarcacionId === undefined ? s.embarcacionId : c.embarcacionId || null;
   const guiaId = c.guiaId === undefined ? s.guiaId : c.guiaId || null;
   await validarRecursos(tx, { ...nuevo, embarcacionId, guiaId }, s.id);
+  if (c.zonaPescaId && !(await tx.zonaPesca.findUnique({ where: { id: c.zonaPescaId }, select: { id: true } }))) throw new ErrorActividades("La zona de pesca no existe.");
   return tx.salidaActividad.update({
     where: { id },
-    data: { fecha: aDate(fecha), inicioMin: nuevo.inicioMin, finMin: nuevo.finMin, cupo: nuevo.cupo, precioCentavos: nuevo.precioCentavos, embarcacionId, guiaId, ...(c.notas === undefined ? {} : { notas: c.notas.trim() || null }) },
+    data: {
+      fecha: aDate(fecha), inicioMin: nuevo.inicioMin, finMin: nuevo.finMin, cupo: nuevo.cupo, precioCentavos: nuevo.precioCentavos, embarcacionId, guiaId,
+      ...(c.zonaPescaId === undefined ? {} : { zonaPescaId: c.zonaPescaId || null }), ...(c.notas === undefined ? {} : { notas: c.notas.trim() || null }),
+    },
   });
 }
 
@@ -202,14 +231,14 @@ export async function eliminarPagoActividad(tx: Tx, id: string, usuarioId?: stri
 
 // ─── consultas ───────────────────────────────────────────────────────────────
 
-const INCLUIR_SALIDA = { actividad: true, embarcacion: true, guia: true, reservas: { select: { pax: true, estado: true } } } as const;
+const INCLUIR_SALIDA = { actividad: true, embarcacion: true, guia: true, zonaPesca: true, reservas: { select: { pax: true, estado: true } } } as const;
 
 /** Salidas de un rango de días (para la agenda), con sus lugares ocupados. */
-export async function salidasAgenda(tx: Tx, desde: string, dias: number, opciones: { actividadId?: string; incluirCanceladas?: boolean } = {}) {
+export async function salidasAgenda(tx: Tx, desde: string, dias: number, opciones: { actividadId?: string; incluirCanceladas?: boolean; tipo?: TipoActividad } = {}) {
   if (!esIso(desde)) throw new ErrorActividades("Fecha inválida.");
   const hasta = sumarDias(desde, dias - 1);
   const filas = await tx.salidaActividad.findMany({
-    where: { fecha: { gte: aDate(desde), lte: aDate(hasta) }, ...(opciones.actividadId ? { actividadId: opciones.actividadId } : {}), ...(opciones.incluirCanceladas ? {} : { estado: { not: "CANCELADA" } }) },
+    where: { fecha: { gte: aDate(desde), lte: aDate(hasta) }, ...(opciones.actividadId ? { actividadId: opciones.actividadId } : {}), ...(opciones.tipo ? { actividad: { tipo: opciones.tipo } } : {}), ...(opciones.incluirCanceladas ? {} : { estado: { not: "CANCELADA" } }) },
     orderBy: [{ fecha: "asc" }, { inicioMin: "asc" }], include: INCLUIR_SALIDA,
   });
   return filas.map((s) => ({ ...s, ocupados: lugaresOcupados(s.reservas), libres: lugaresLibres(s.cupo, s.reservas) }));
@@ -218,7 +247,7 @@ export async function salidasAgenda(tx: Tx, desde: string, dias: number, opcione
 export async function detalleSalida(tx: Tx, id: string) {
   const s = await tx.salidaActividad.findUnique({
     where: { id },
-    include: { actividad: true, embarcacion: true, guia: true, reservas: { orderBy: { creadoEn: "asc" }, include: { cliente: true, pagos: { orderBy: { pagadoEn: "asc" } } } } },
+    include: { actividad: true, embarcacion: true, guia: true, zonaPesca: true, reservas: { orderBy: { creadoEn: "asc" }, include: { cliente: true, pagos: { orderBy: { pagadoEn: "asc" } } } } },
   });
   if (!s) return null;
   const reservas = s.reservas.map((r) => {

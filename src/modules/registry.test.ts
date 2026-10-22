@@ -159,7 +159,7 @@ describe("planes y precios", () => {
   it("las características de cada plan son las del pricing, en orden", () => {
     const e = (p: Parameters<typeof caracteristicasDe>[0]) => caracteristicasDe(p).map((c) => c.etiqueta);
     expect(e("CONTROL")).toEqual(["Calendario operativo", "Horarios", "Ingresos", "Gastos", "Flota"]);
-    expect(e("GESTION")).toEqual([...e("CONTROL"), "Inventario", "Equipo", "Transporte", "Actividades y experiencias", "Facturación"]);
+    expect(e("GESTION")).toEqual([...e("CONTROL"), "Inventario", "Equipo", "Transporte", "Actividades y experiencias", "Buceo", "Pesca", "Facturación"]);
     expect(e("ENTERPRISE")).toEqual([...e("GESTION"), "Conciliación bancaria", "Asistencia + nómina", "Comisiones", "Gráficas, dashboard y reportes"]);
   });
   it("la prueba incluye todas las características de pago", () => {
@@ -207,7 +207,7 @@ describe("navegación por rol", () => {
   it("la barra sigue el orden pedido, en tres grupos", () => {
     const grupos = seccionesDe(modulosEfectivos("ENTERPRISE", MODULOS_POR_PLAN.ENTERPRISE), "ADMIN").map((g) => g.map((s) => s.etiqueta));
     expect(grupos).toEqual([
-      ["Flota", "Transporte", "Calendario", "Actividades"],
+      ["Flota", "Transporte", "Calendario", "Actividades", "Buceo", "Pesca"],
       ["Ingresos", "Gastos", "Facturación", "Conciliación", "Nómina"],
       ["Comisiones", "Tarifas", "Reportes", "Dashboard"],
     ]);
@@ -240,6 +240,23 @@ describe("navegación por rol", () => {
     expect(puede("VENDEDOR", "actividades:escribir")).toBe(false);
     expect(puede("OPERACIONES", "actividades:escribir")).toBe(true);
     expect(puede("OPERACIONES", "actividades:cobrar")).toBe(false);
+  });
+  it("Buceo y Pesca: módulos propios, con sus pestañas, que dependen de Reservas", () => {
+    for (const m of ["buceo", "pesca"] as const) {
+      expect(MODULOS_POR_PLAN.CONTROL).not.toContain(m);
+      expect(MODULOS_POR_PLAN.GESTION).toContain(m);
+      expect(modulosActivos([m])).not.toContain(m);
+      expect(modulosActivos(["flota", "reservas", m])).toContain(m);
+    }
+    const sec = (id: string) => seccionesDe(modulosEfectivos("GESTION", MODULOS_POR_PLAN.GESTION), "ADMIN").flat().find((x) => x.id === id);
+    expect(sec("buceo")?.tabs.map((t) => t.href)).toEqual(["/buceo", "/buceo/salidas", "/buceo/equipo"]);
+    expect(sec("pesca")?.tabs.map((t) => t.href)).toEqual(["/pesca", "/pesca/salidas", "/pesca/especies", "/pesca/zonas"]);
+    // un módulo no habilita al otro
+    const soloBuceo = seccionesDe(["nucleo", "flota", "reservas", "buceo"], "ADMIN").flat().map((x) => x.id);
+    expect(soloBuceo).toContain("buceo");
+    expect(soloBuceo).not.toContain("pesca");
+    expect(puede("VENDEDOR", "buceo:reservar")).toBe(true);
+    expect(puede("VENDEDOR", "pesca:escribir")).toBe(false);
   });
   it("si no ve la entrada principal, la sección toma el nombre de la primera que sí ve", () => {
     const nomina = seccionesDe(modulosEfectivos("ENTERPRISE", MODULOS_POR_PLAN.ENTERPRISE), "VENDEDOR").flat().find((s) => s.id === "nomina");
