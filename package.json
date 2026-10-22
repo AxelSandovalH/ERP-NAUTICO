@@ -19,7 +19,8 @@
     "stripe:configurar": "tsx scripts/configurar-stripe.ts",
     "procura:conectar": "tsx scripts/conectar-procura.ts",
     "db:seed:finanzas": "tsx prisma/seed-finanzas.ts",
-    "db:seed:actividades": "tsx prisma/seed-actividades.ts"
+    "db:seed:actividades": "tsx prisma/seed-actividades.ts",
+    "db:seed:buceo-pesca": "tsx prisma/seed-buceo-pesca.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",

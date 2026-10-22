@@ -8,6 +8,11 @@ import { puede } from "@/modules/permisos";
 import { ESTADOS_RESERVA, METODOS_PAGO, ORIGENES, TONO_RESERVA } from "@/lib/etiquetas";
 import { minutosAHora } from "@/lib/reservas/disponibilidad";
 import { detalleSalida } from "@/lib/actividades/servicio";
+import { detalleBuceo } from "@/lib/buceo/servicio";
+import type { NivelBuceoId } from "@/lib/buceo/reglas";
+import { SeccionBuceo } from "./seccion-buceo";
+import { detallePesca } from "@/lib/pesca/servicio";
+import { SeccionPesca } from "./seccion-pesca";
 import { saldo } from "@/lib/actividades/reglas";
 import { BotonLink, Campo, Card, Input, Insignia, PageHeader, Select, Tabla, Td, Th, Textarea, Vacio } from "@/components/ui";
 import { Formulario } from "@/components/formulario";
@@ -24,6 +29,8 @@ export async function SalidaDetalle({ m, id }: { m: ModuloActividad; id: string 
     clientes: await tx.cliente.findMany({ orderBy: { nombre: "asc" }, take: 300, select: { id: true, nombre: true, telefono: true } }),
     embarcaciones: await tx.embarcacion.findMany({ where: { estado: "ACTIVA" }, orderBy: { nombre: "asc" }, select: { id: true, nombre: true, capacidad: true } }),
     guias: await tx.tripulante.findMany({ where: { activo: true }, orderBy: [{ rol: "asc" }, { nombre: "asc" }] }),
+    buceo: m === "buceo" ? await detalleBuceo(tx, id) : null,
+    pesca: m === "pesca" ? await detallePesca(tx, id) : null,
     zonas: m === "pesca" ? await tx.zonaPesca.findMany({ where: { activa: true }, orderBy: { nombre: "asc" }, select: { id: true, nombre: true } }) : undefined,
   }));
   const x = d.salida;
@@ -149,6 +156,8 @@ export async function SalidaDetalle({ m, id }: { m: ModuloActividad; id: string 
           </tbody>
         </Tabla>
       )}
+      {m === "buceo" && d.buceo && <SeccionBuceo d={d.buceo} nivelMinimo={(x.actividad.nivelMinimo as NivelBuceoId | null) ?? null} editable={reservar && programada} equipar={escribir && programada} />}
+      {m === "pesca" && d.pesca && <SeccionPesca salidaId={x.id} d={d.pesca} editable={escribir && x.estado !== "CANCELADA"} />}
       {!reservar && !cobrar && <p className="mt-4 text-xs text-muted">Tu rol puede ver la salida pero no crear reservas ni cobros.</p>}
       <p className="mt-6"><BotonLink variante="suave" href={`${cfg.base}/${x.actividadId}`}>Ver la actividad</BotonLink></p>
     </>
