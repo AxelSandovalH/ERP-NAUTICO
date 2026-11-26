@@ -11,6 +11,11 @@ import { NIVELES_BUCEO } from "@/lib/buceo/reglas";
 import { minutosAHora } from "@/lib/reservas/disponibilidad";
 import { BotonLink, Card, Insignia, PageHeader, Vacio } from "@/components/ui";
 
+const libres = (s: { cupo: number; reservas: { pax: number; estado: string }[] }) => {
+  const n = lugaresLibres(s.cupo, s.reservas as Parameters<typeof lugaresLibres>[1]);
+  return `${n} ${n === 1 ? "lugar libre" : "lugares libres"}`;
+};
+
 export async function Catalogo({ m }: { m: ModuloActividad }) {
   const cfg = CONFIG[m];
   const s = await requireModulo(m, permiso(m, "ver"));
@@ -58,7 +63,7 @@ export async function Catalogo({ m }: { m: ModuloActividad }) {
                   {a.siguiente ? (
                     <>
                       <span>Próxima: <span className="font-medium text-foreground">{aIso(a.siguiente.fecha)} · {minutosAHora(a.siguiente.inicioMin)}</span></span>
-                      <span className="whitespace-nowrap">{lugaresLibres(a.siguiente.cupo, a.siguiente.reservas)} lugares libres · {a.n} programadas</span>
+                      <span className="whitespace-nowrap">{libres(a.siguiente)} · {a.n} {a.n === 1 ? "programada" : "programadas"}</span>
                     </>
                   ) : <span>Sin salidas programadas</span>}
                 </div>

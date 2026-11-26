@@ -17,7 +17,7 @@ export function SeccionBuceo({ d, nivelMinimo, editable, equipar }: { d: Detalle
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-semibold">Buceadores y equipo</h2>
         <Insignia tono={prep.conAlerta || prep.faltanPorRegistrar ? "ambar" : "verde"}>
-          {prep.listos} de {prep.pax} listos{prep.faltanPorRegistrar ? ` · faltan ${prep.faltanPorRegistrar} por registrar` : ""}
+          {prep.listos} de {prep.pax} listos{prep.faltanPorRegistrar ? ` · ${prep.faltanPorRegistrar === 1 ? "falta" : "faltan"} ${prep.faltanPorRegistrar} por registrar` : ""}
         </Insignia>
         {nivelMinimo && <span className="text-xs text-muted">Nivel mínimo: {NIVELES_BUCEO[nivelMinimo]}</span>}
       </div>

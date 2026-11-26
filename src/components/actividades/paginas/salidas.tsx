@@ -78,7 +78,7 @@ export async function Salidas({ m, actividad }: { m: ModuloActividad; actividad?
         <div className="space-y-6">
           {[...proximos].map(([f, lista]) => (
             <section key={f}>
-              <h3 className="mb-2 text-sm font-semibold capitalize text-muted">{fechaLarga(f)} · {lista.length} {lista.length === 1 ? "salida" : "salidas"}</h3>
+              <h3 className="mb-2 text-sm font-semibold text-muted first-letter:uppercase">{fechaLarga(f)} · {lista.length} {lista.length === 1 ? "salida" : "salidas"}</h3>
               <TablaSalidas filas={lista} base={cfg.base} />
             </section>
           ))}

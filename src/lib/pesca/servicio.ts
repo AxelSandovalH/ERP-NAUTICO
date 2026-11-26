@@ -78,10 +78,9 @@ export async function eliminarCaptura(tx: Tx, id: string) {
 }
 
 export async function detallePesca(tx: Tx, salidaId: string) {
-  const [capturas, especies, reservas] = await Promise.all([
-    tx.capturaPesca.findMany({ where: { salidaId }, orderBy: { registradaEn: "asc" }, include: { especie: true, reserva: { select: { cliente: { select: { nombre: true } } } } } }),
-    tx.especiePesca.findMany({ where: { activa: true }, orderBy: { nombre: "asc" } }),
-    tx.reservaActividad.findMany({ where: { salidaId, estado: { not: "CANCELADA" } }, orderBy: { creadoEn: "asc" }, select: { id: true, cliente: { select: { nombre: true } } } }),
-  ]);
+  // Secuencial: una transacción usa un solo cliente de pg
+  const capturas = await tx.capturaPesca.findMany({ where: { salidaId }, orderBy: { registradaEn: "asc" }, include: { especie: true, reserva: { select: { cliente: { select: { nombre: true } } } } } });
+  const especies = await tx.especiePesca.findMany({ where: { activa: true }, orderBy: { nombre: "asc" } });
+  const reservas = await tx.reservaActividad.findMany({ where: { salidaId, estado: { not: "CANCELADA" } }, orderBy: { creadoEn: "asc" }, select: { id: true, cliente: { select: { nombre: true } } } });
   return { capturas, especies, reservas };
 }

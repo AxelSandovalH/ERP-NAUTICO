@@ -54,7 +54,7 @@ export async function SalidaDetalle({ m, id }: { m: ModuloActividad; id: string 
         </>} />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Tile etiqueta="Lugares apartados" valor={`${x.ocupados} de ${x.cupo}`} nota={x.libres ? `${x.libres} libres` : "Salida llena"} />
+        <Tile etiqueta="Lugares apartados" valor={`${x.ocupados} de ${x.cupo}`} nota={x.libres ? `${x.libres} ${x.libres === 1 ? "libre" : "libres"}` : "Salida llena"} />
         <Tile etiqueta="Cobrado" valor={dinero(cobrado, mon)} />
         <Tile etiqueta="Por cobrar" valor={dinero(porCobrar, mon)} nota={`${dinero(x.precioCentavos, mon)} por persona`} />
       </div>
@@ -92,7 +92,7 @@ export async function SalidaDetalle({ m, id }: { m: ModuloActividad; id: string 
                   </Campo>
                   <Campo etiqueta="Nombre (si es nuevo)"><Input name="nombre" /></Campo>
                   <Campo etiqueta="Teléfono"><Input name="telefono" inputMode="tel" /></Campo>
-                  <Campo etiqueta={`Personas (hasta ${x.libres})`}><Input name="pax" type="number" min={1} max={x.libres} defaultValue={2} required /></Campo>
+                  <Campo etiqueta={`Personas (hasta ${x.libres})`}><Input name="pax" type="number" min={1} max={x.libres} defaultValue={Math.min(2, x.libres)} required /></Campo>
                   <Campo etiqueta="Origen"><Select name="origen" defaultValue="DIRECTO">{Object.entries(ORIGENES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Campo>
                   <Campo etiqueta="Notas" className="sm:col-span-2"><Textarea name="notas" className="min-h-14" /></Campo>
                 </div>
