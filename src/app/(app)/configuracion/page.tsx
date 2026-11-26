@@ -6,7 +6,7 @@ import { CheckCircle2, Clock } from "lucide-react";
 import { MODULOS, MODULOS_POR_PLAN, PLANES, PLANES_DE_PAGO, esConstruido, type ModuloId } from "@/modules/registry";
 import { dinero } from "@/lib/fechas";
 import { ROLES } from "@/lib/etiquetas";
-import { Campo, Card, Input, Insignia, PageHeader, Select, Tabla, Td, Th } from "@/components/ui";
+import { BotonLink, Campo, Card, Input, Insignia, PageHeader, Select, Tabla, Td, Th } from "@/components/ui";
 import { Formulario } from "@/components/formulario";
 import { BotonAccion } from "@/components/boton-accion";
 import { alternarUsuario, crearUsuario, guardarModulos } from "./actions";
@@ -32,7 +32,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
   const suscrita = tenant.estadoSuscripcion === "ACTIVA" || tenant.estadoSuscripcion === "PAGO_PENDIENTE";
   return (
     <>
-      <PageHeader titulo="Configuración" sub={`Plan ${PLANES[tenant.plan].nombre}`} />
+      <PageHeader titulo="Configuración" sub={`Plan ${PLANES[tenant.plan].nombre}`} acciones={(s.modulos.includes("flota") || s.modulos.includes("reservas")) && <BotonLink href="/configuracion/importar" variante="suave">Importar datos</BotonLink>} />
 
       <section className="mb-8">
         <h2 className="mb-1 font-semibold">Planes</h2>

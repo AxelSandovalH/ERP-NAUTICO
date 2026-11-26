@@ -2,33 +2,12 @@
 import { useMemo, useState } from "react";
 import { Formulario, type EstadoForm } from "./formulario";
 import { Campo, Input, Select, Tabla, Td, Th } from "./ui";
-import { leerCsv } from "@/lib/conciliacion/csv";
+import { leerHoja } from "./leer-hoja";
 import { aplicarMapeo, detectarEncabezado, detectarMapeo, type Mapeo } from "@/lib/conciliacion/importar";
 import { dinero } from "@/lib/fechas";
 
 type Accion = (prev: EstadoForm, fd: FormData) => Promise<EstadoForm>;
 const MAX_LINEAS = 5000;
-
-/** Celdas de Excel a texto: fechas como YYYY-MM-DD (Excel las guarda en UTC) y decimales con dos lugares. */
-function aTexto(v: unknown): string {
-  if (v === null || v === undefined) return "";
-  if (v instanceof Date) return v.toISOString().slice(0, 10);
-  if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toFixed(2);
-  return String(v).trim();
-}
-
-async function leerArchivo(archivo: File): Promise<string[][]> {
-  if (/\.xlsx$/i.test(archivo.name)) {
-    const { readSheet } = await import("read-excel-file/browser");
-    return (await readSheet(archivo)).map((fila) => fila.map(aTexto));
-  }
-  if (/\.xls$/i.test(archivo.name)) throw new Error("Los .xls antiguos no se pueden leer: en Excel usa «Guardar como» y elige CSV o .xlsx.");
-  const bytes = await archivo.arrayBuffer();
-  // Muchos bancos exportan en Windows-1252; si no es UTF-8 válido se lee así para no romper los acentos
-  let texto: string;
-  try { texto = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { texto = new TextDecoder("windows-1252").decode(bytes); }
-  return leerCsv(texto);
-}
 
 export function ImportarEstadoCuenta({ accion, mapeoGuardado, moneda }: { accion: Accion; mapeoGuardado: Mapeo | null; moneda: string }) {
   const [nombre, setNombre] = useState("");
@@ -42,7 +21,7 @@ export function ImportarEstadoCuenta({ accion, mapeoGuardado, moneda }: { accion
     if (!archivo) return;
     if (archivo.size > 3_000_000) { setError("El archivo pesa más de 3 MB."); return; }
     try {
-      const f = await leerArchivo(archivo);
+      const f = await leerHoja(archivo);
       if (f.length < 2) { setError("El archivo no tiene movimientos."); return; }
       const h = detectarEncabezado(f);
       const detectado = detectarMapeo(f[h]);
