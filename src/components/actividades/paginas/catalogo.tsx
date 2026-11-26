@@ -10,7 +10,6 @@ import { CONFIG, permiso, type ModuloActividad } from "@/lib/actividades/modulos
 import { NIVELES_BUCEO } from "@/lib/buceo/reglas";
 import { minutosAHora } from "@/lib/reservas/disponibilidad";
 import { BotonLink, Card, Insignia, PageHeader, Vacio } from "@/components/ui";
-import { FotoAjustada } from "@/components/foto-ajustada";
 
 export async function Catalogo({ m }: { m: ModuloActividad }) {
   const cfg = CONFIG[m];
@@ -32,26 +31,37 @@ export async function Catalogo({ m }: { m: ModuloActividad }) {
       {lista.length === 0 ? <Vacio>Aún no tienes {cfg.plural}. {editar && "Crea la primera para empezar a programar salidas."}</Vacio> : (
         <div className={`grid min-h-0 grid-cols-1 gap-4 md:grid-cols-2 ${ajustada ? "md:flex-1 md:grid-rows-2" : ""}`}>
           {lista.map((a) => (
-            <Link key={a.id} href={`${cfg.base}/${a.id}`} className="block min-h-0">
-              <Card className={`flex h-full min-h-0 flex-col overflow-hidden transition hover:border-brand ${a.activa ? "" : "opacity-60"}`}>
-                {a.fotoRuta
-                  ? <FotoAjustada src={urlFoto(a.fotoRuta)!} alt={a.nombre} className={`-mx-5 -mt-5 mb-3 aspect-[2/1] w-[calc(100%+2.5rem)] ${ajustada ? "md:aspect-auto md:h-0 md:min-h-0 md:flex-1" : ""}`} />
-                  : <div className={`-mx-5 -mt-5 mb-3 flex aspect-[2/1] w-[calc(100%+2.5rem)] items-center justify-center text-sm text-white/90 ${ajustada ? "md:aspect-auto md:h-0 md:min-h-0 md:flex-1" : ""}`} style={{ background: `linear-gradient(135deg, ${a.color}, ${a.color}99)` }}>Sin foto</div>}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: a.color }} /><h2 className="font-semibold">{a.nombre}</h2></div>
-                  <span className="text-right text-lg font-semibold">{dinero(a.precioCentavos, s.moneda)}<span className="block text-[10px] font-normal text-muted">por persona</span></span>
+            <Link key={a.id} href={`${cfg.base}/${a.id}`} className="group block min-h-0">
+              <Card className={`flex h-full min-h-0 flex-col overflow-hidden !p-0 transition hover:border-brand hover:shadow-lg ${a.activa ? "" : "opacity-60"}`}>
+                {/* Foto a sangre con degradado: el nombre y el precio van encima, legibles sobre cualquier imagen */}
+                <div className={`relative aspect-[16/9] w-full overflow-hidden ${ajustada ? "md:aspect-auto md:h-0 md:min-h-0 md:flex-1" : ""}`} style={a.fotoRuta ? undefined : { background: `linear-gradient(135deg, ${a.color}, ${a.color}99)` }}>
+                  {a.fotoRuta && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={urlFoto(a.fotoRuta)!} alt={a.nombre} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                  {!a.activa && <span className="absolute left-3 top-3"><Insignia>Inactiva</Insignia></span>}
+                  <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-slate-900 shadow-sm backdrop-blur">
+                    {dinero(a.precioCentavos, s.moneda)} <span className="text-[10px] font-normal text-slate-600">/ persona</span>
+                  </span>
+                  <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                    <h2 className="flex items-center gap-2 text-lg font-semibold leading-tight drop-shadow"><span className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/70" style={{ background: a.color }} />{a.nombre}</h2>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/90">
+                      <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{a.duracionMin / 60} h</span>
+                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />cupo {a.cupo}</span>
+                      {a.puntoEncuentro && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{a.puntoEncuentro}</span>}
+                      {m === "buceo" && a.nivelMinimo && <span>{NIVELES_BUCEO[a.nivelMinimo]}{a.profundidadMaxM ? ` · hasta ${a.profundidadMaxM} m` : ""}</span>}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{a.duracionMin / 60} h</span>
-                  <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />cupo {a.cupo}</span>
-                  {a.puntoEncuentro && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{a.puntoEncuentro}</span>}
-                  {m === "buceo" && a.nivelMinimo && <span>{NIVELES_BUCEO[a.nivelMinimo]}{a.profundidadMaxM ? ` · hasta ${a.profundidadMaxM} m` : ""}</span>}
-                </p>
-                <p className="mt-1.5 text-xs text-muted">
-                  {!a.activa ? <Insignia>Inactiva</Insignia> : a.siguiente
-                    ? <>Próxima salida: {aIso(a.siguiente.fecha)} · {minutosAHora(a.siguiente.inicioMin)} · {lugaresLibres(a.siguiente.cupo, a.siguiente.reservas)} lugares libres · {a.n} programadas</>
-                    : "Sin salidas programadas"}
-                </p>
+                <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs text-muted">
+                  {a.siguiente ? (
+                    <>
+                      <span>Próxima: <span className="font-medium text-foreground">{aIso(a.siguiente.fecha)} · {minutosAHora(a.siguiente.inicioMin)}</span></span>
+                      <span className="whitespace-nowrap">{lugaresLibres(a.siguiente.cupo, a.siguiente.reservas)} lugares libres · {a.n} programadas</span>
+                    </>
+                  ) : <span>Sin salidas programadas</span>}
+                </div>
               </Card>
             </Link>
           ))}
