@@ -7,6 +7,7 @@ import { Camera, LogOut, Settings, Trash2 } from "lucide-react";
 import { confirmarFotoPerfilAccion, prepararFotoPerfilAccion, quitarFotoPerfilAccion } from "@/app/(app)/cuenta-actions";
 import { BUCKET_FOTOS, esMimeFoto, validarFoto } from "@/lib/storage/reglas";
 import { prepararArchivo } from "@/lib/storage/cliente";
+import { InstalarApp } from "./instalar-app";
 
 const iniciales = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 
@@ -76,6 +77,7 @@ export function MenuCuenta({ nombre, foto, empresa, configuracion, salir, pequen
             {configuracion && (
               <Link href="/configuracion" role="menuitem" onClick={() => setAbierto(false)} className={item}><Settings className="h-4 w-4 text-muted" />Configuración</Link>
             )}
+            <InstalarApp className={item} />
             <form action={salir}>
               <button role="menuitem" className={item}><LogOut className="h-4 w-4 text-muted" />Cerrar sesión</button>
             </form>
