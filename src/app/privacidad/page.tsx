@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Aviso de privacidad · FleetNautic",
 
 export default function Privacidad() {
   return (
-    <PaginaLegal titulo="Aviso de privacidad" actualizado="19 de octubre de 2026">
+    <PaginaLegal titulo="Aviso de privacidad" actualizado="27 de noviembre de 2026">
       <section>
         <h2>1. Responsable</h2>
         <p>FleetNautic (en adelante, “FleetNautic”) es responsable del tratamiento de tus datos personales, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP). Para cualquier asunto de privacidad escríbenos a <a href={`mailto:${CONTACTO.email}`}>{CONTACTO.email}</a> o comunícate al {CONTACTO.telefonoVisible} (llamadas y WhatsApp).</p>
@@ -37,7 +37,7 @@ export default function Privacidad() {
       </section>
       <section>
         <h2>5. Con quién los compartimos</h2>
-        <p>Solo con proveedores que hacen posible el servicio, bajo obligaciones de confidencialidad: alojamiento e infraestructura, autenticación, procesamiento de pagos (Stripe), correo electrónico, emisión de facturas CFDI (Procura) y, cuando lo activas, lectura automática de comprobantes. También podremos divulgarlos cuando una autoridad competente lo exija.</p>
+        <p>Solo con proveedores que hacen posible el servicio, bajo obligaciones de confidencialidad: alojamiento e infraestructura, autenticación, procesamiento de pagos (Stripe), correo electrónico, emisión de facturas CFDI (Procura), cuando lo activas, lectura automática de comprobantes, y la agenda en línea de demostraciones (QuickTurno). También podremos divulgarlos cuando una autoridad competente lo exija.</p>
       </section>
       <section>
         <h2>6. Tus derechos (ARCO)</h2>

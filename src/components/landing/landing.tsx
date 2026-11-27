@@ -2,7 +2,7 @@ import { Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
-  Anchor, ArrowRight, Check, Mail, MessageCircle, Phone, ShieldCheck, Smartphone, TrendingUp,
+  Anchor, ArrowRight, CalendarDays, Check, Mail, MessageCircle, Phone, ShieldCheck, Smartphone, TrendingUp,
 } from "lucide-react";
 import { LogoMarca } from "@/components/logo";
 import { TASA_CARGO, TASA_IVA_SUSCRIPCION, desglosePlan } from "@/lib/stripe/suscripcion";
@@ -17,6 +17,7 @@ import { Modulos } from "./modulos";
 import { Galeria } from "./galeria";
 import { Preguntas } from "./preguntas";
 import { Chat } from "./chat";
+import { AgendaDemo } from "./agenda-demo";
 import { chatConIa } from "@/lib/chat/activo";
 import { respuestasGuiadas } from "@/lib/chat/respuestas";
 
@@ -32,7 +33,7 @@ const PASOS = [
 ];
 
 const PREGUNTAS: { p: string; r: string }[] = [
-  { p: "¿Cómo conozco el sistema?", r: "Agenda una demostración por WhatsApp y te lo mostramos con tu operación en mente." },
+  { p: "¿Cómo conozco el sistema?", r: "Agenda una demostración en línea y te lo mostramos con tu operación en mente." },
   { p: "¿Cómo se empieza?", r: "Cada plan incluye un arranque de implementación que se cotiza según la operación." },
   { p: "¿Puedo cambiar de plan después?", r: "Sí. Escríbenos y ajustamos tu plan; tus datos se conservan." },
   { p: "¿Cómo se cobra? ¿Llevan IVA los precios?", r: `Los precios son mensuales y no incluyen IVA. Se suma un cargo por servicio de pago de ${TASA_CARGO * 100} % y el IVA de ${TASA_IVA_SUSCRIPCION * 100} % sobre ambos. En cada plan ves el total exacto.` },
@@ -87,12 +88,12 @@ export function Landing() {
   return (
     <div className="scroll-smooth bg-background text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
-      <Encabezado demo={CONTACTO.whatsapp} />
+      <Encabezado demo={CONTACTO.demo} />
 
       <main>
         {/* Portada a pantalla completa */}
         <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-navy text-white">
-          <VideoFondo prioridad conControl className="absolute inset-0" src="/media/v2/portada.mp4" poster="/media/v2/portada.jpg" movil={{ src: "/media/v2/portada-movil.mp4", poster: "/media/v2/portada-movil.jpg" }} />
+          <VideoFondo prioridad className="absolute inset-0" src="/media/v2/portada.mp4" poster="/media/v2/portada.jpg" movil={{ src: "/media/v2/portada-movil.mp4", poster: "/media/v2/portada-movil.jpg" }} />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy via-navy/15 to-transparent" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy/45 via-navy/10 to-transparent" />
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-20 pt-32 md:px-10 md:pb-24">
@@ -100,7 +101,7 @@ export function Landing() {
             <h1 className="mt-4 max-w-4xl text-5xl font-semibold leading-[0.98] tracking-tight drop-shadow-sm md:text-7xl lg:text-8xl">Tu operación náutica, <em className={`${serif.className} font-normal italic text-pato`}>bajo control</em></h1>
             <p className="mt-6 max-w-xl text-base text-white/85 md:text-lg">Reservas, flota, equipo y finanzas en un solo sistema, hecho para quienes viven del mar.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} bg-pato text-navy hover:bg-white`}><MessageCircle className="h-4 w-4" />Agenda una demostración</a>
+              <a data-demo href={CONTACTO.demo} target="_blank" rel="noopener noreferrer" className={`${boton} bg-pato text-navy hover:bg-white`}><CalendarDays className="h-4 w-4" />Agenda una demostración</a>
             </div>
           </div>
         </section>
@@ -195,7 +196,7 @@ export function Landing() {
                     <p className="mt-1 text-sm text-muted">{def.resumen}</p>
                     <p className="mt-5"><span className="text-4xl font-semibold tracking-tight">{dinero(d.precioCentavos, "MXN")}</span> <span className="text-sm text-muted">MXN / mes + IVA</span></p>
                     <p className="mt-1 text-xs text-muted">Con el cargo por servicio de pago ({TASA_CARGO * 100} %) y el IVA ({TASA_IVA_SUSCRIPCION * 100} %): <strong className="text-foreground">{dinero(d.totalCentavos, "MXN")}</strong> al mes.</p>
-                    <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} mt-6 ${destacado ? "bg-brand text-brand-fg hover:opacity-90" : "border border-line hover:bg-brand-soft"}`}>Agenda una demostración</a>
+                    <a data-demo href={CONTACTO.demo} target="_blank" rel="noopener noreferrer" className={`${boton} mt-6 ${destacado ? "bg-brand text-brand-fg hover:opacity-90" : "border border-line hover:bg-brand-soft"}`}>Agenda una demostración</a>
                     {def.incluye && <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-muted">Todo lo de {PLANES[def.incluye].nombre}, más:</p>}
                     <ul className={`space-y-2.5 text-sm ${def.incluye ? "mt-3" : "mt-6"}`}>
                       {def.caracteristicas.map((c) => <li key={c.etiqueta} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{c.etiqueta}{["Facturación", "Buceo", "Pesca"].includes(c.etiqueta) && <span className="text-muted">(próximamente)</span>}</li>)}
@@ -222,7 +223,7 @@ export function Landing() {
           <div className="relative mx-auto max-w-3xl px-5">
             <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">Pon tu flota en orden <em className={`${serif.className} whitespace-nowrap font-normal italic text-pato`}>con nosotros</em></h2>
             <p className="mt-5 text-slate-200">Agenda una demostración y vemos cómo se adapta a tu operación.</p>
-            <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} mt-8 bg-pato text-navy hover:bg-white`}>Agenda una demostración <ArrowRight className="h-4 w-4" /></a>
+            <a data-demo href={CONTACTO.demo} target="_blank" rel="noopener noreferrer" className={`${boton} mt-8 bg-pato text-navy hover:bg-white`}>Agenda una demostración <ArrowRight className="h-4 w-4" /></a>
             <p className="mt-10 text-sm text-slate-300">¿Dudas? Escríbenos o llámanos</p>
             <div className="mt-3 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} border border-white/25 text-white hover:bg-white/10`}><MessageCircle className="h-4 w-4" />WhatsApp</a>
@@ -252,6 +253,7 @@ export function Landing() {
         </div>
         <p className="mx-auto mt-8 max-w-7xl px-5 text-xs md:px-10">© {new Date().getFullYear()} FleetNautic</p>
       </footer>
+      <AgendaDemo />
       <Chat ia={chatConIa()} guiadas={respuestasGuiadas()} />
     </div>
   );

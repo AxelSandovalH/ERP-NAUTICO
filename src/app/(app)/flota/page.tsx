@@ -14,17 +14,16 @@ export default async function FlotaPage() {
   const flota = await withTenant(s.tenantId, (tx) =>
     tx.embarcacion.findMany({ orderBy: { nombre: "asc" }, include: { _count: { select: { tarifas: true } } } }));
   return (
-    // En pantallas grandes la cuadrícula ocupa exactamente el alto disponible: las fotos se ajustan para que todo quepa sin scroll
-    <div className="flex flex-col md:h-[calc(100dvh-3.75rem)]">
+    <div>
       <PageHeader titulo="Flota" sub={`${flota.length} embarcaciones`}
         acciones={puede(s.rol, "flota:escribir") && <BotonLink href="/flota/nueva">Nueva embarcación</BotonLink>} />
       {flota.length === 0 ? <Vacio>Aún no registras embarcaciones.</Vacio> : (
-        <div className="grid min-h-0 grid-cols-1 gap-4 md:flex-1 md:grid-cols-2 md:grid-rows-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {flota.map((e) => (
-            <Link key={e.id} href={`/flota/${e.id}`} className="block min-h-0">
-              <Card className="flex h-full min-h-0 flex-col overflow-hidden transition hover:border-brand">
+            <Link key={e.id} href={`/flota/${e.id}`} className="block">
+              <Card className="flex h-full flex-col overflow-hidden transition hover:border-brand">
                 {e.fotoRuta && (
-                  <FotoAjustada src={urlFoto(e.fotoRuta)!} alt={e.nombre} className="-mx-5 -mt-5 mb-3 aspect-[2/1] w-[calc(100%+2.5rem)] md:aspect-auto md:h-0 md:min-h-0 md:flex-1" />
+                  <FotoAjustada src={urlFoto(e.fotoRuta)!} alt={e.nombre} className="-mx-5 -mt-5 mb-3 aspect-[3/2] w-[calc(100%+2.5rem)]" />
                 )}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">

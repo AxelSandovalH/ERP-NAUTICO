@@ -134,8 +134,8 @@ export function Chat({ ia, guiadas }: { ia: boolean; guiadas: Guiada[] }) {
         </div>
       )}
       <button type="button" onClick={() => { ocultarGlobo(); setAbierto(!abierto); }} aria-label={abierto ? "Cerrar chat" : "Abrir chat"} aria-expanded={abierto}
-        className={`relative flex h-[58px] w-[58px] cursor-pointer items-center justify-center rounded-full text-white shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 ${abierto ? "bg-[#1c1c1e]" : "bg-[#25d366]"}`}>
-        {!abierto && <span aria-hidden className="pointer-events-none absolute inset-0 animate-[pulso-chat_2.4s_ease-out_infinite] rounded-full border-2 border-[#25d366] motion-reduce:hidden" />}
+        className={`relative flex h-[58px] w-[58px] cursor-pointer items-center justify-center rounded-full text-white shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 ${abierto ? "bg-[#1c1c1e]" : "animate-[saludo-chat_4s_ease-in-out_infinite] bg-[#25d366] motion-reduce:animate-none"}`}>
+        {!abierto && [0, 1].map((i) => <span key={i} aria-hidden style={{ animationDelay: `${i}s` }} className="pointer-events-none absolute inset-0 animate-[pulso-chat_2s_ease-out_infinite_backwards] rounded-full border-[3px] border-[#25d366] motion-reduce:hidden" />)}
         {abierto ? <X className="h-7 w-7" /> : <IconoWa className="h-[30px] w-[30px]" />}
       </button>
     </div>
