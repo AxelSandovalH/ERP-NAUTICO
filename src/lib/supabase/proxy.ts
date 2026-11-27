@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // Los webhooks de Stripe no traen sesión: se autentican con la firma del evento
 const PUBLICAS = ["/login", "/registro", "/auth/callback", "/api/webhooks",
   // Chat público de la portada: sin sesión; se protege con origen y topes por visitante
-  "/api/chat", "/privacidad", "/terminos", "/opengraph-image", "/twitter-image", "/robots.txt", "/sitemap.xml",
+  "/api/chat", "/privacidad", "/terminos", "/opengraph-image", "/robots.txt", "/sitemap.xml",
   // App instalable: el navegador los pide sin sesión
   "/manifest.webmanifest", "/sw.js", "/sin-conexion.html"];
 

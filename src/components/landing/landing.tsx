@@ -76,7 +76,7 @@ export function Landing() {
     name: "FleetNautic",
     description: "Software para operadores náuticos: reservas, flota, equipo, finanzas, inventario y transporte.",
     url: sitio,
-    image: `${sitio}/opengraph-image`,
+    image: `${sitio}/opengraph-image.jpg`,
     brand: { "@type": "Brand", name: "FleetNautic" },
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
