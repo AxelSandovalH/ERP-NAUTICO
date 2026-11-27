@@ -21,7 +21,7 @@ npm run db:seed      # empresa demo + usuarios en Supabase Auth
 npm run dev          # http://localhost:3000
 ```
 
-Demo: `admin@demo.test` / `demo-password-123` (admin) · `ventas@demo.test` (vendedor).
+Demo: `admin@demo.test` (admin) y `ventas@demo.test` (vendedor). La contraseña no se publica: `npm run db:seed` usa `DEMO_PASSWORD` de tu `.env`, y `npm run demo:clave` la cambia en Supabase.
 En Supabase → Authentication → URL Configuration agrega `http://localhost:3000/auth/callback` (y la de producción) a *Redirect URLs*; si desactivas "Confirm email", el registro entra directo.
 
 ```bash

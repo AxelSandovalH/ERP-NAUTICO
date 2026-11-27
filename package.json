@@ -11,6 +11,7 @@
     "test:db": "DATABASE_URL=postgresql://erp_app:erp_app@localhost:54329/erp_nautico MIGRATE_DATABASE_URL=postgresql://postgres:postgres@localhost:54329/erp_nautico sh -c \"prisma migrate deploy && vitest run --config vitest.db.config.mts\"",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "demo:clave": "tsx scripts/cambiar-clave-demo.ts",
     "postinstall": "prisma generate",
     "db:local": "docker compose up -d",
     "db:seed:comisiones": "tsx prisma/seed-comisiones.ts",

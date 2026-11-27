@@ -8,15 +8,19 @@ import { aDate, hoyIso, sumarDias } from "../src/lib/fechas";
 
 // Datos de DEMO: usuarios en Supabase Auth + empresa de ejemplo. Requiere
 // NEXT_PUBLIC_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en .env.
-// Credenciales demo: admin@demo.test / demo-password-123
-const PASSWORD_DEMO = "demo-password-123";
+// Cuentas: admin@demo.test y ventas@demo.test. La contraseña NO va en el repositorio: se lee de DEMO_PASSWORD (.env).
+function claveDemo(): string {
+  const clave = process.env.DEMO_PASSWORD;
+  if (!clave || clave.length < 14) throw new Error("Define DEMO_PASSWORD en .env (mínimo 14 caracteres) antes de correr el seed.");
+  return clave;
+}
 
 async function asegurarUsuarioAuth(email: string, nombre: string): Promise<string> {
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
   const { data, error } = await admin.auth.admin.createUser({
-    email, password: PASSWORD_DEMO, email_confirm: true, user_metadata: { nombre },
+    email, password: claveDemo(), email_confirm: true, user_metadata: { nombre },
   });
   if (data?.user) return data.user.id;
   // Ya existía en Auth (p. ej. seed interrumpido): lo reutilizamos
@@ -83,7 +87,7 @@ async function main() {
       }
     }
   });
-  console.log("Seed listo: admin@demo.test / demo-password-123");
+  console.log("Seed listo: admin@demo.test (contraseña: la de DEMO_PASSWORD).");
 }
 
 main().finally(() => prisma.$disconnect());
