@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import { RegistrarApp } from "@/components/instalar-app";
+import { SITIO } from "@/lib/sitio";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.fleetnautic.com"),
+  metadataBase: new URL(SITIO),
   title: "FleetNautic",
   description: "Plataforma modular para operadores náuticos: reservas, flota, equipo, finanzas y facturación.",
   appleWebApp: { capable: true, title: "FleetNautic", statusBarStyle: "default" },

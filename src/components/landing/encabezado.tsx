@@ -6,7 +6,7 @@ import { LogoMarca } from "@/components/logo";
 
 // Sobre el fondo navy el bote del logo pasa a blanco (la ola ya es azul pato)
 const SOBRE_NAVY = { "--logo-bote": "#ffffff" } as CSSProperties;
-const SECCIONES = [["#producto", "Producto"], ["#modulos", "Módulos"], ["#planes", "Planes"], ["#preguntas", "Preguntas"]];
+const SECCIONES = [["#producto", "Producto"], ["#modulos", "Módulos"], ["#sitio-web", "Sitio web"], ["#planes", "Planes"], ["#preguntas", "Preguntas"]];
 
 /** Barra superior: transparente sobre la portada y sólida en cuanto se baja. */
 export function Encabezado({ demo }: { demo: string }) {

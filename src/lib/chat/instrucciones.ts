@@ -22,7 +22,8 @@ DATOS (lo único que sabes; no agregues nada más):
 - Planes (cargo por servicio de pago ${TASA_CARGO * 100} % e IVA ${TASA_IVA_SUSCRIPCION * 100} %):
 ${planes}
 - Para cambiar de plan hay que escribirnos.
-- Hoy NO hay: versión en inglés, nómina fiscal (timbrado, ISR, IMSS) ni reservas en línea para los clientes del operador.
+- Hoy NO hay: versión en inglés ni nómina fiscal (timbrado, ISR, IMSS). Los planes no incluyen reservas en línea para los clientes del operador.
+- Servicio aparte: sitio web con motor de reservas a la medida (marca y dominio propios, catálogo de embarcaciones, reserva por pasos y depósito en línea). Se cotiza según la operación. Ejemplo en operación: book.papillonyachts.com/book. No prometas que se conecta con FleetNautic.
 - Contacto y demostraciones: WhatsApp o llamada al ${CONTACTO.telefonoVisible} (en Los Cabos); las demostraciones se agendan en línea con el botón "Agenda una demostración" de la página; en este chat hay un botón "Continuar en WhatsApp".
 
 REGLAS:

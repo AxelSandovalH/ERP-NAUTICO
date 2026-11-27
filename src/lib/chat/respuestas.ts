@@ -11,6 +11,7 @@ export function respuestasGuiadas(): Guiada[] {
     { claves: ["factur", "cfdi", "timbr"], respuesta: "La emisión de facturas CFDI todavía no está disponible; llegará próximamente. Si es indispensable para ti, platiquémoslo por WhatsApp." },
     { claves: ["implementacion", "instalacion inicial", "capacitacion", "descuento"], respuesta: "Eso se cotiza según tu operación. Escríbenos por WhatsApp y te respondemos." },
     { claves: ["demo", "demostracion", "cita", "llamada", "contacto", "asesor", "persona"], respuesta: `Con gusto. Elige tu horario con el botón "Agenda una demostración" de la página, o llámanos al ${CONTACTO.telefonoVisible}.` },
+    { claves: ["sitio", "pagina web", "website", "web", "motor de reserva", "book engine", "booking", "reservas en linea"], respuesta: "También creamos tu sitio web con motor de reservas a la medida, aparte de los planes. Hay un ejemplo en la sección Sitio web; se cotiza por WhatsApp." },
     { claves: ["buce", "pesca"], respuesta: "Buceo y pesca llegan próximamente. Escríbenos por WhatsApp y te contamos." },
     { claves: ["import", "excel", "csv", "migrar"], respuesta: "La importación desde Excel o CSV llega próximamente. Escríbenos por WhatsApp si quieres saber cómo cargar tu información." },
     { claves: ["prueba", "probar", "gratis", "registr", "tarjeta", "empez", "empiez"], respuesta: "Lo mejor es una demostración: toca \"Continuar en WhatsApp\". Cada plan incluye un arranque de implementación que se cotiza según la operación." },

@@ -16,6 +16,9 @@ describe("respuestas guiadas", () => {
     expect(responder("¿Hay prueba gratis?", g)).toContain("demostración");
     expect(g.some((x) => /sin tarjeta|días/.test(x.respuesta))).toBe(false);
   });
+  it("ofrece el sitio web a la medida como servicio aparte", () => {
+    for (const p of ["¿Hacen páginas web?", "¿Tienen booking engine?", "Quiero reservas en línea"]) expect(responder(p, g)).toContain("aparte de los planes");
+  });
   it("no promete facturación ni inventa costos", () => {
     expect(responder("¿Hacen facturas?", g)).toContain("todavía no está disponible");
     expect(responder("¿Cuánto cuesta la implementación?", g)).toContain("se cotiza");

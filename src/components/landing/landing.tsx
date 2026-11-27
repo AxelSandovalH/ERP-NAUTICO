@@ -17,9 +17,11 @@ import { Modulos } from "./modulos";
 import { Galeria } from "./galeria";
 import { Preguntas } from "./preguntas";
 import { Chat } from "./chat";
+import { SitioWeb } from "./sitio-web";
 import { AgendaDemo } from "./agenda-demo";
 import { chatConIa } from "@/lib/chat/activo";
 import { respuestasGuiadas } from "@/lib/chat/respuestas";
+import { SITIO } from "@/lib/sitio";
 
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
@@ -69,7 +71,7 @@ function Encabeza({ sobre, titulo, acento, texto, oscuro }: { sobre: string; tit
 
 export function Landing() {
   const planes = PLANES_DE_PAGO.map((id) => ({ id, def: PLANES[id], d: desglosePlan(PLANES[id].precioMxnMensual ?? 0) }));
-  const sitio = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.fleetnautic.com").replace(/\/$/, "");
+  const sitio = SITIO;
   // Datos estructurados: permiten que buscadores y herramientas que leen la URL la reconozcan como un producto con precio
   const datos = {
     "@context": "https://schema.org",
@@ -180,6 +182,12 @@ export function Landing() {
               ))}
             </ul>
           </div>
+        </section>
+
+        {/* Sitio web con motor de reservas, a la medida */}
+        <section id="sitio-web" className="scroll-mt-16 mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-36">
+          <Encabeza sobre="Sitio web a la medida" titulo="Tus reservas," acento="desde tu propia página" texto="También creamos tu sitio web con motor de reservas, diseñado para tu operación." />
+          <SitioWeb boton={boton} />
         </section>
 
         {/* Planes */}
