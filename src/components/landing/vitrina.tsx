@@ -1,18 +1,8 @@
+"use client";
 import { AlertTriangle, ArrowLeftRight, Check, CheckCircle2, Clock, FileText, MapPin, Ship, UsersRound } from "lucide-react";
-import type { ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 /** Piezas estilizadas de la interfaz, dibujadas con HTML (sin capturas): imitan cómo está construido cada módulo con datos de ejemplo. */
-function Pieza({ titulo, texto, children }: { titulo: string; texto: string; children: ReactNode }) {
-  return (
-    <figure className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-sm">
-      <div aria-hidden className="flex-1 select-none rounded-xl border border-line bg-background p-3 text-left">{children}</div>
-      <figcaption className="mt-4 px-1">
-        <p className="font-semibold">{titulo}</p>
-        <p className="mt-0.5 text-sm text-muted">{texto}</p>
-      </figcaption>
-    </figure>
-  );
-}
 
 const TONOS = { ok: "bg-emerald-100 text-emerald-700", aviso: "bg-amber-100 text-amber-700", marca: "bg-brand-soft text-brand" };
 const Etiqueta = ({ tono, children }: { tono: keyof typeof TONOS; children: ReactNode }) => (
@@ -136,17 +126,68 @@ function Traslado() {
   );
 }
 
+const PIEZAS: { corto: string; titulo: string; texto: string; foto: string; Vista: () => ReactNode }[] = [
+  { corto: "Reservas", titulo: "Reservas con pagos parciales", texto: "Anticipos, saldo pendiente y estado de cada salida.", foto: "barco", Vista: Reserva },
+  { corto: "Equipo", titulo: "Equipo asignado por salida", texto: "Quién sale en cada reserva y a qué hora llega.", foto: "salida", Vista: Equipo },
+  { corto: "Horarios", titulo: "Horarios de la semana", texto: "Turnos, vacaciones y descansos en una sola vista.", foto: "proa", Vista: Horario },
+  { corto: "Conciliación", titulo: "Conciliación bancaria", texto: "Tu estado de cuenta contra tus ingresos y gastos.", foto: "bahia", Vista: Conciliacion },
+  { corto: "Facturación", titulo: "Facturación CFDI · próximamente", texto: "Facturas de lo que cobras, con IVA desglosado.", foto: "yate", Vista: Factura },
+  { corto: "Inventario", titulo: "Inventario con alertas", texto: "Insumos por bodega y aviso al llegar al mínimo.", foto: "flota", Vista: Inventario },
+  { corto: "Reportes", titulo: "Reportes de rentabilidad", texto: "Ingresos, gastos y utilidad, mes a mes.", foto: "arco", Vista: Reporte },
+  { corto: "Traslados", titulo: "Traslados de clientes", texto: "Unidad, chofer, ruta y su cobro.", foto: "portada", Vista: Traslado },
+];
+
+/** Un módulo a la vez, en grande y sobre una foto: se elige en la lista (también con las flechas del teclado). */
 export function Vitrina() {
+  const [activa, setActiva] = useState(0);
+  const id = useId();
+  const botones = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function conTeclado(e: KeyboardEvent) {
+    const paso = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!paso) return;
+    e.preventDefault();
+    const sig = (activa + paso + PIEZAS.length) % PIEZAS.length;
+    setActiva(sig);
+    botones.current[sig]?.focus();
+  }
+
   return (
-    <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      <li><Pieza titulo="Reservas con pagos parciales" texto="Anticipos, saldo pendiente y estado de cada salida."><Reserva /></Pieza></li>
-      <li><Pieza titulo="Equipo asignado por salida" texto="Quién sale en cada reserva y a qué hora llega."><Equipo /></Pieza></li>
-      <li><Pieza titulo="Horarios de la semana" texto="Turnos, vacaciones y descansos en una sola vista."><Horario /></Pieza></li>
-      <li><Pieza titulo="Conciliación bancaria" texto="Tu estado de cuenta contra tus ingresos y gastos."><Conciliacion /></Pieza></li>
-      <li><Pieza titulo="Facturación CFDI" texto="Facturas de lo que cobras, con IVA desglosado."><Factura /></Pieza></li>
-      <li><Pieza titulo="Inventario con alertas" texto="Insumos por bodega y aviso al llegar al mínimo."><Inventario /></Pieza></li>
-      <li><Pieza titulo="Reportes de rentabilidad" texto="Ingresos, gastos y utilidad, mes a mes."><Reporte /></Pieza></li>
-      <li><Pieza titulo="Traslados de clientes" texto="Unidad, chofer, ruta y su cobro."><Traslado /></Pieza></li>
-    </ul>
+    <div className="mt-14 grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-16">
+      <div role="tablist" aria-label="Módulos de ejemplo" onKeyDown={conTeclado} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:col-span-5 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
+        {PIEZAS.map((p, i) => {
+          const sel = i === activa;
+          return (
+            <button key={p.corto} ref={(el) => { botones.current[i] = el; }} type="button" role="tab" id={`${id}-t${i}`} aria-selected={sel} aria-controls={`${id}-v${i}`} tabIndex={sel ? 0 : -1} onClick={() => setActiva(i)}
+              className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors lg:rounded-2xl lg:border-0 lg:px-6 lg:py-4 ${sel ? "border-brand bg-brand text-brand-fg lg:bg-surface lg:text-foreground lg:shadow-lg" : "border-line text-muted hover:text-foreground"}`}>
+              <span className="lg:hidden">{p.corto}</span>
+              <span className="hidden lg:block lg:text-lg">{p.titulo}</span>
+              <span aria-hidden={!sel} className={`hidden transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none lg:grid ${sel ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                <span className="overflow-hidden"><span className="block pt-1 text-sm font-normal text-muted">{p.texto}</span></span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {/* Las ocho vistas comparten la misma celda, así la altura no brinca al cambiar */}
+      <div className="grid lg:col-span-7">
+        {PIEZAS.map((p, i) => {
+          const sel = i === activa;
+          return (
+            <div key={p.corto} role="tabpanel" id={`${id}-v${i}`} aria-labelledby={`${id}-t${i}`} inert={!sel} className={`relative col-start-1 row-start-1 flex min-h-[24rem] flex-col overflow-hidden rounded-3xl bg-navy transition-opacity duration-500 motion-reduce:transition-none md:min-h-[34rem] ${sel ? "opacity-100" : "invisible opacity-0"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/media/v2/${p.foto}.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/50 to-transparent" />
+              <div className="relative flex flex-1 items-end justify-center p-5 md:p-10">
+                <div aria-hidden className={`w-full max-w-sm select-none rounded-2xl bg-surface p-3 text-left shadow-2xl transition-transform duration-500 motion-reduce:transition-none md:[zoom:1.25] ${sel ? "translate-y-0" : "translate-y-6"}`}>
+                  <div className="rounded-xl border border-line bg-background p-4"><p.Vista /></div>
+                </div>
+              </div>
+              <p className="relative bg-navy/70 px-5 py-4 text-sm text-white backdrop-blur lg:hidden"><span className="block font-semibold">{p.titulo}</span>{p.texto}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

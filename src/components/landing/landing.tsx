@@ -2,7 +2,7 @@ import { Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
-  Anchor, ArrowRight, BarChart3, Banknote, Boxes, Bus, CalendarClock, CalendarDays, Check, Compass, FileSpreadsheet, FileText, Fish, Landmark, Mail, MessageCircle, Phone, Percent, ShieldCheck, Ship, Smartphone, TrendingUp, UsersRound, Wallet, Waves, type LucideIcon,
+  Anchor, ArrowRight, Check, Mail, MessageCircle, Phone, ShieldCheck, Smartphone, TrendingUp,
 } from "lucide-react";
 import { LogoMarca } from "@/components/logo";
 import { DIAS_PRUEBA } from "@/lib/suscripcion/prueba";
@@ -14,30 +14,14 @@ import { Vitrina } from "./vitrina";
 import { CONTACTO } from "./contacto";
 import { Encabezado } from "./encabezado";
 import { VideoFondo } from "./video-fondo";
+import { Modulos } from "./modulos";
+import { Galeria } from "./galeria";
+import { Preguntas } from "./preguntas";
 
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 // Sobre el fondo navy el bote del logo pasa a blanco (la ola ya es azul pato)
 const SOBRE_NAVY = { "--logo-bote": "#ffffff" } as CSSProperties;
-
-const MODULOS: { icono: LucideIcon; titulo: string; texto: string }[] = [
-  { icono: CalendarDays, titulo: "Calendario y reservas", texto: "Cada salida por embarcación, día y hora, sin traslapes, con pagos parciales y estados claros." },
-  { icono: Ship, titulo: "Flota", texto: "Embarcaciones, tarifas, capacidad y bloqueos por mantenimiento." },
-  { icono: UsersRound, titulo: "Equipo y tripulación", texto: "Asigna a quien sale en cada reserva, con su hora de llegada." },
-  { icono: Compass, titulo: "Actividades", texto: "Experiencias por persona con cupo, reservas y cobros, ligadas a tu calendario." },
-  { icono: Waves, titulo: "Buceo", texto: "Certificación y exención de cada buceador, y equipo y tanques bajo control." },
-  { icono: Fish, titulo: "Pesca", texto: "Bitácora de capturas, especies, zonas y vedas en cada salida." },
-  { icono: CalendarClock, titulo: "Horarios", texto: "Turnos, descansos y vacaciones; cada persona ve su semana en el celular." },
-  { icono: Banknote, titulo: "Asistencia y nómina", texto: "Checada por ubicación y pagos de nómina calculados desde la asistencia." },
-  { icono: Percent, titulo: "Comisiones", texto: "Reglas por vendedor o agencia, calculadas solas con cada venta." },
-  { icono: Wallet, titulo: "Ingresos y gastos", texto: "Efectivo, bancos y tarjetas en pesos y dólares, con comprobantes por foto." },
-  { icono: Landmark, titulo: "Conciliación bancaria", texto: "Importa tu estado de cuenta, concilia con sugerencias y cierra el mes." },
-  { icono: Boxes, titulo: "Inventario", texto: "Insumos por bodega y embarcación, mermas, conteos y alertas de mínimo." },
-  { icono: Bus, titulo: "Transporte", texto: "Traslados de tus clientes con unidad y chofer, su cobro y sus costos." },
-  { icono: BarChart3, titulo: "Reportes", texto: "Ingresos, gastos, utilidad y rentabilidad por embarcación, en gráficas." },
-  { icono: FileSpreadsheet, titulo: "Importación", texto: "Carga clientes, embarcaciones, tarifas y reservas desde Excel o CSV." },
-  { icono: FileText, titulo: "Facturación · próximamente", texto: "CFDI de lo que cobras y facturas de proveedores ligadas a tus gastos." },
-];
 
 const PASOS = [
   { n: "1", titulo: `Crea tu cuenta`, texto: `${DIAS_PRUEBA} días con todo incluido, sin tarjeta y sin compromiso.` },
@@ -147,38 +131,25 @@ export function Landing() {
         </section>
 
         {/* Módulos */}
-        <section id="modulos" className="scroll-mt-16 mx-auto max-w-7xl px-5 py-24 md:px-10">
+        <section id="modulos" className="scroll-mt-16 mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-36">
           <Encabeza sobre="Todo en un solo lugar" titulo="Lo que tu operación" acento="necesita" />
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {MODULOS.map(({ icono: Icono, titulo, texto }) => (
-              <li key={titulo} className="bg-surface p-6 transition-colors hover:bg-brand-soft">
-                <Icono className="h-6 w-6 text-brand" strokeWidth={1.5} />
-                <h3 className="mt-5 font-semibold">{titulo}</h3>
-                <p className="mt-1 text-sm text-muted">{texto}</p>
-              </li>
-            ))}
-          </ul>
+          <Modulos serif={serif.className} />
         </section>
 
         {/* Así se ve por dentro */}
-        <section className="border-t border-line bg-surface/50 py-24">
+        <section className="border-t border-line bg-brand-soft/40 py-28 md:py-36">
           <div className="mx-auto max-w-7xl px-5 md:px-10">
             <Encabeza sobre="Así se ve por dentro" titulo="Pensado para el" acento="día a día" texto="Una muestra de cómo se construye cada módulo, con datos de ejemplo." />
             <Vitrina />
           </div>
         </section>
 
-        {/* Galería */}
-        <section aria-label="Galería" className="grid grid-cols-2 gap-1 bg-navy lg:grid-cols-4">
-          {[
-            { src: "/media/v2/salida.jpg", alt: "Embarcaciones de pesca saliendo al amanecer" },
-            { src: "/media/v2/proa.jpg", alt: "Yate de pesca navegando de frente" },
-            { src: "/media/v2/bahia.jpg", alt: "Arco de Cabo San Lucas con embarcaciones" },
-            { src: "/media/v2/yate.jpg", alt: "Yate en mar abierto" },
-          ].map((f) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={f.src} src={f.src} alt={f.alt} loading="lazy" width={1600} height={900} className="aspect-[4/5] h-full w-full object-cover" />
-          ))}
+        {/* Galería: se anima con el scroll */}
+        <section aria-label="Galería" className="overflow-hidden bg-navy pb-10 pt-28 text-white md:pt-36">
+          <div className="mx-auto max-w-7xl px-5 md:px-10">
+            <Encabeza oscuro sobre="Desde el mar" titulo="Del amanecer" acento="al último atraque" />
+            <div className="mt-14"><Galeria /></div>
+          </div>
         </section>
 
         {/* Cómo empezar y por qué */}
@@ -239,16 +210,7 @@ export function Landing() {
         {/* Preguntas */}
         <section id="preguntas" className="scroll-mt-16 mx-auto max-w-3xl px-5 py-24">
           <h2 className="text-center text-4xl font-semibold tracking-tight md:text-5xl">Preguntas <em className={`${serif.className} font-normal italic text-brand`}>frecuentes</em></h2>
-          <div className="mt-10 divide-y divide-line rounded-xl border border-line bg-surface">
-            {PREGUNTAS.map(({ p, r }) => (
-              <details key={p} className="group px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
-                  {p}<span aria-hidden className="text-xl text-brand transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-3 text-sm text-muted">{r}</p>
-              </details>
-            ))}
-          </div>
+          <Preguntas preguntas={PREGUNTAS} />
         </section>
 
         {/* Cierre */}
