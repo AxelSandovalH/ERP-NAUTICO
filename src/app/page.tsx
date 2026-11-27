@@ -5,7 +5,7 @@ import { Landing } from "@/components/landing/landing";
 
 export const metadata: Metadata = {
   title: "FleetNautic · Software para operadores náuticos",
-  description: "Reservas, calendario, tripulación, nómina, finanzas, inventario, transporte y facturación para charters, tours y renta de embarcaciones. Prueba gratis 7 días.",
+  description: "Reservas, calendario, tripulación, nómina, finanzas, inventario y transporte para charters, tours y renta de embarcaciones. Prueba gratis 7 días.",
   alternates: { canonical: "/" },
   other: { "product:price:amount": "6000.00", "product:price:currency": "MXN", "og:price:amount": "6000.00", "og:price:currency": "MXN" },
   twitter: { card: "summary_large_image", title: "FleetNautic · Tu operación náutica, bajo control", description: "Todo lo que necesita un operador náutico en un solo sistema. Prueba gratis 7 días, sin tarjeta." },
