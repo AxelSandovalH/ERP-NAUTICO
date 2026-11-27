@@ -7,8 +7,14 @@ const g = respuestasGuiadas();
 describe("respuestas guiadas", () => {
   it("contesta las sugerencias del chat", () => {
     expect(responder("¿Cuánto cuesta?", g)).toContain("Enterprise");
-    expect(responder("¿Qué incluye la prueba?", g)).toContain("sin tarjeta");
+    expect(responder("¿Qué incluye cada plan?", g)).toContain("Gestión suma");
     expect(responder("Quiero una demostración", g)).toContain("624 237 0966");
+  });
+  it("marca buceo, pesca e importación como próximos y no ofrece prueba gratis", () => {
+    expect(responder("¿Tienen módulo de buceo?", g)).toContain("próximamente");
+    expect(responder("¿Puedo importar desde Excel?", g)).toContain("próximamente");
+    expect(responder("¿Hay prueba gratis?", g)).toContain("demostración");
+    expect(g.some((x) => /sin tarjeta|días/.test(x.respuesta))).toBe(false);
   });
   it("no promete facturación ni inventa costos", () => {
     expect(responder("¿Hacen facturas?", g)).toContain("todavía no está disponible");

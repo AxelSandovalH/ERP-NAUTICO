@@ -16,8 +16,8 @@ const GRUPOS: { titulo: string; foto: string; alt: string; modulos: Modulo[] }[]
     titulo: "Experiencias", foto: "/media/v2/erp-calendario.jpg", alt: "Calendario de salidas del día en una pantalla de la oficina",
     modulos: [
       { icono: Compass, titulo: "Actividades", texto: "Experiencias por persona con cupo, reservas y cobros, ligadas a tu calendario." },
-      { icono: Waves, titulo: "Buceo", texto: "Certificación y exención de cada buceador, y equipo y tanques bajo control." },
-      { icono: Fish, titulo: "Pesca", texto: "Bitácora de capturas, especies, zonas y vedas en cada salida." },
+      { icono: Waves, titulo: "Buceo · próximamente", texto: "Certificación y exención de cada buceador, y equipo y tanques bajo control." },
+      { icono: Fish, titulo: "Pesca · próximamente", texto: "Bitácora de capturas, especies, zonas y vedas en cada salida." },
     ],
   },
   {
@@ -36,7 +36,7 @@ const GRUPOS: { titulo: string; foto: string; alt: string; modulos: Modulo[] }[]
       { icono: Landmark, titulo: "Conciliación bancaria", texto: "Importa tu estado de cuenta, concilia con sugerencias y cierra el mes." },
       { icono: BarChart3, titulo: "Reportes", texto: "Ingresos, gastos, utilidad y rentabilidad por embarcación, en gráficas." },
       { icono: Boxes, titulo: "Inventario", texto: "Insumos por bodega y embarcación, mermas, conteos y alertas de mínimo." },
-      { icono: FileSpreadsheet, titulo: "Importación", texto: "Carga clientes, embarcaciones, tarifas y reservas desde Excel o CSV." },
+      { icono: FileSpreadsheet, titulo: "Importación · próximamente", texto: "Carga clientes, embarcaciones, tarifas y reservas desde Excel o CSV." },
       { icono: FileText, titulo: "Facturación · próximamente", texto: "CFDI de lo que cobras y facturas de proveedores ligadas a tus gastos." },
     ],
   },

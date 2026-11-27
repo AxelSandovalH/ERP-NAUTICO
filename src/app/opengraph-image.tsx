@@ -12,7 +12,7 @@ export default function Imagen() {
         <div style={{ display: "flex", fontSize: 40, fontWeight: 700, color: "#00B7BD" }}>FleetNautic</div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 76, fontWeight: 700, lineHeight: 1.1 }}>Tu operación náutica, bajo control</div>
         <div style={{ display: "flex", marginTop: 28, fontSize: 32, color: "#cbd5e1" }}>Reservas, flota, equipo, finanzas, inventario y facturación en un solo sistema.</div>
-        <div style={{ display: "flex", marginTop: 40, fontSize: 28, color: "#00B7BD" }}>Prueba gratis 7 días · fleetnautic.com</div>
+        <div style={{ display: "flex", marginTop: 40, fontSize: 28, color: "#00B7BD" }}>Agenda una demostración · fleetnautic.com</div>
       </div>
     ),
     size,

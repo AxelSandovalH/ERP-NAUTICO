@@ -5,7 +5,6 @@ import {
   Anchor, ArrowRight, Check, Mail, MessageCircle, Phone, ShieldCheck, Smartphone, TrendingUp,
 } from "lucide-react";
 import { LogoMarca } from "@/components/logo";
-import { DIAS_PRUEBA } from "@/lib/suscripcion/prueba";
 import { TASA_CARGO, TASA_IVA_SUSCRIPCION, desglosePlan } from "@/lib/stripe/suscripcion";
 import { PLANES, PLANES_DE_PAGO } from "@/modules/registry";
 import { dinero } from "@/lib/fechas";
@@ -27,14 +26,14 @@ const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["nor
 const SOBRE_NAVY = { "--logo-bote": "#ffffff" } as CSSProperties;
 
 const PASOS = [
-  { n: "1", titulo: `Crea tu cuenta`, texto: `${DIAS_PRUEBA} días con todo incluido, sin tarjeta y sin compromiso.` },
-  { n: "2", titulo: "Configura tu operación", texto: "Da de alta tus embarcaciones, tarifas, equipo y cuentas, o impórtalos desde Excel." },
+  { n: "1", titulo: "Agenda una demostración", texto: "Te mostramos el sistema y vemos qué necesita tu operación." },
+  { n: "2", titulo: "Configura tu operación", texto: "Da de alta tus embarcaciones, tarifas, equipo y cuentas, y muy pronto podrás importarlos desde Excel (próximamente)." },
   { n: "3", titulo: "Opera y mide", texto: "Toma reservas, cobra, concilia y mira tu utilidad real por embarcación." },
 ];
 
 const PREGUNTAS: { p: string; r: string }[] = [
-  { p: "¿Necesito tarjeta para probar?", r: `No. Creas tu cuenta y tienes ${DIAS_PRUEBA} días con todos los módulos. Solo pagas si decides contratar un plan.` },
-  { p: "¿Qué pasa cuando termina la prueba?", r: "Tus módulos se pausan y solo quedan el panel y la configuración para que elijas un plan. Tus datos no se borran: al contratar, todo sigue donde lo dejaste." },
+  { p: "¿Cómo conozco el sistema?", r: "Agenda una demostración por WhatsApp y te lo mostramos con tu operación en mente." },
+  { p: "¿Cómo se empieza?", r: "Cada plan incluye un arranque de implementación que se cotiza según la operación." },
   { p: "¿Puedo cambiar de plan después?", r: "Sí. Escríbenos y ajustamos tu plan; tus datos se conservan." },
   { p: "¿Cómo se cobra? ¿Llevan IVA los precios?", r: `Los precios son mensuales y no incluyen IVA. Se suma un cargo por servicio de pago de ${TASA_CARGO * 100} % y el IVA de ${TASA_IVA_SUSCRIPCION * 100} % sobre ambos. En cada plan ves el total exacto.` },
   { p: "¿Mis datos están seguros?", r: "Cada empresa solo ve su propia información: el aislamiento se aplica en la base de datos, no solo en la pantalla. Las contraseñas las gestiona un servicio de autenticación especializado." },
@@ -47,7 +46,7 @@ const boton = "inline-flex items-center justify-center gap-2 rounded-full px-6 p
 /** Tres momentos de la operación, cada uno con su propio video. */
 const MOMENTOS = [
   { clip: "barco", alt: "Yate de pesca navegando visto desde el aire", etiqueta: "En el mar", titulo: "Cada salida,", acento: "sin traslapes",
-    texto: "El calendario sabe qué barco sale, a qué hora, con quién y cuánto falta por cobrar. Rentas, actividades, buceo y pesca en la misma vista.",
+    texto: "El calendario sabe qué barco sale, a qué hora, con quién y cuánto falta por cobrar. Rentas y actividades en la misma vista; buceo y pesca, próximamente.",
     puntos: ["Disponibilidad por embarcación, día y hora", "Anticipos y saldos en cada reserva", "Cupos por persona para experiencias"] },
   { clip: "flota", alt: "Flota de embarcaciones navegando en formación", etiqueta: "En el muelle", titulo: "Toda tu flota,", acento: "coordinada",
     texto: "Tripulación, horarios, traslados e inventario conectados con cada salida, para que nadie dependa de un chat.",
@@ -82,13 +81,13 @@ export function Landing() {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     offers: planes.map(({ def, d }) => ({
-      "@type": "Offer", name: def.nombre, url: `${sitio}/registro`, priceCurrency: "MXN", price: (d.precioCentavos / 100).toFixed(2), availability: "https://schema.org/InStock",
+      "@type": "Offer", name: def.nombre, url: `${sitio}/#planes`, priceCurrency: "MXN", price: (d.precioCentavos / 100).toFixed(2), availability: "https://schema.org/InStock",
     })),
   };
   return (
     <div className="scroll-smooth bg-background text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
-      <Encabezado prueba={`Probar ${DIAS_PRUEBA} días gratis`} />
+      <Encabezado demo={CONTACTO.whatsapp} />
 
       <main>
         {/* Portada a pantalla completa */}
@@ -97,14 +96,12 @@ export function Landing() {
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy via-navy/15 to-transparent" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy/45 via-navy/10 to-transparent" />
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-20 pt-32 md:px-10 md:pb-24">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white [text-shadow:0_1px_8px_rgb(11_19_43/0.9)]">Charters · Tours · Pesca · Buceo</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white [text-shadow:0_1px_8px_rgb(11_19_43/0.9)]">Charters · Tours · Pesca y buceo (próximamente)</p>
             <h1 className="mt-4 max-w-4xl text-5xl font-semibold leading-[0.98] tracking-tight drop-shadow-sm md:text-7xl lg:text-8xl">Tu operación náutica, <em className={`${serif.className} font-normal italic text-pato`}>bajo control</em></h1>
             <p className="mt-6 max-w-xl text-base text-white/85 md:text-lg">Reservas, flota, equipo y finanzas en un solo sistema, hecho para quienes viven del mar.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/registro" className={`${boton} bg-pato text-navy hover:bg-white`}>Probar {DIAS_PRUEBA} días gratis <ArrowRight className="h-4 w-4" /></Link>
-              <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} border border-white/40 text-white backdrop-blur hover:bg-white/15`}><MessageCircle className="h-4 w-4" />Agenda una demostración</a>
+              <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} bg-pato text-navy hover:bg-white`}><MessageCircle className="h-4 w-4" />Agenda una demostración</a>
             </div>
-            <p className="mt-4 text-xs text-white/65">Sin tarjeta. Todos los módulos durante la prueba.</p>
           </div>
         </section>
 
@@ -158,7 +155,7 @@ export function Landing() {
         {/* Cómo empezar y por qué */}
         <section className="bg-navy py-24 text-white">
           <div className="mx-auto max-w-7xl px-5 md:px-10">
-            <Encabeza oscuro sobre="Cómo empezar" titulo="En marcha" acento="en minutos" />
+            <Encabeza oscuro sobre="Cómo empezar" titulo="En marcha" acento="paso a paso" />
             <ol className="mt-12 grid gap-10 md:grid-cols-3">
               {PASOS.map((p) => (
                 <li key={p.n} className="border-t border-white/20 pt-6">
@@ -187,7 +184,7 @@ export function Landing() {
         {/* Planes */}
         <section id="planes" className="scroll-mt-16 border-b border-line bg-surface py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-10">
-            <Encabeza sobre="Planes" titulo="Elige el que" acento="crece contigo" texto={`Todos empiezan con ${DIAS_PRUEBA} días de prueba gratis. Precios mensuales en pesos mexicanos, más IVA.`} />
+            <Encabeza sobre="Planes" titulo="Elige el que" acento="crece contigo" texto="Precios mensuales en pesos mexicanos, más IVA." />
             <div className="mt-12 grid gap-6 lg:grid-cols-3">
               {planes.map(({ id, def, d }) => {
                 const destacado = id === "GESTION";
@@ -198,15 +195,16 @@ export function Landing() {
                     <p className="mt-1 text-sm text-muted">{def.resumen}</p>
                     <p className="mt-5"><span className="text-4xl font-semibold tracking-tight">{dinero(d.precioCentavos, "MXN")}</span> <span className="text-sm text-muted">MXN / mes + IVA</span></p>
                     <p className="mt-1 text-xs text-muted">Con el cargo por servicio de pago ({TASA_CARGO * 100} %) y el IVA ({TASA_IVA_SUSCRIPCION * 100} %): <strong className="text-foreground">{dinero(d.totalCentavos, "MXN")}</strong> al mes.</p>
-                    <Link href="/registro" className={`${boton} mt-6 ${destacado ? "bg-brand text-brand-fg hover:opacity-90" : "border border-line hover:bg-brand-soft"}`}>Probar {DIAS_PRUEBA} días gratis</Link>
+                    <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} mt-6 ${destacado ? "bg-brand text-brand-fg hover:opacity-90" : "border border-line hover:bg-brand-soft"}`}>Agenda una demostración</a>
                     {def.incluye && <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-muted">Todo lo de {PLANES[def.incluye].nombre}, más:</p>}
                     <ul className={`space-y-2.5 text-sm ${def.incluye ? "mt-3" : "mt-6"}`}>
-                      {def.caracteristicas.map((c) => <li key={c.etiqueta} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{c.etiqueta}{c.etiqueta === "Facturación" && <span className="text-muted">(próximamente)</span>}</li>)}
+                      {def.caracteristicas.map((c) => <li key={c.etiqueta} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{c.etiqueta}{["Facturación", "Buceo", "Pesca"].includes(c.etiqueta) && <span className="text-muted">(próximamente)</span>}</li>)}
                     </ul>
                   </div>
                 );
               })}
             </div>
+            <p className="mt-8 text-center text-sm text-muted">Cada plan incluye un arranque de implementación que se cotiza según la operación.</p>
           </div>
         </section>
 
@@ -222,9 +220,9 @@ export function Landing() {
           <img src="/media/v2/bahia-cabo.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy via-navy/60 to-navy/40" />
           <div className="relative mx-auto max-w-3xl px-5">
-            <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">Pon tu flota en orden <em className={`${serif.className} whitespace-nowrap font-normal italic text-pato`}>esta semana</em></h2>
-            <p className="mt-5 text-slate-200">Crea tu cuenta, da de alta tus embarcaciones y toma tu primera reserva hoy.</p>
-            <Link href="/registro" className={`${boton} mt-8 bg-pato text-navy hover:bg-white`}>Probar {DIAS_PRUEBA} días gratis <ArrowRight className="h-4 w-4" /></Link>
+            <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">Pon tu flota en orden <em className={`${serif.className} whitespace-nowrap font-normal italic text-pato`}>con nosotros</em></h2>
+            <p className="mt-5 text-slate-200">Agenda una demostración y vemos cómo se adapta a tu operación.</p>
+            <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} mt-8 bg-pato text-navy hover:bg-white`}>Agenda una demostración <ArrowRight className="h-4 w-4" /></a>
             <p className="mt-10 text-sm text-slate-300">¿Dudas? Escríbenos o llámanos</p>
             <div className="mt-3 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className={`${boton} border border-white/25 text-white hover:bg-white/10`}><MessageCircle className="h-4 w-4" />WhatsApp</a>
@@ -243,7 +241,6 @@ export function Landing() {
           </div>
           <nav aria-label="Pie" className="flex flex-col gap-2">
             <Link href="/login" className="hover:text-white">Iniciar sesión</Link>
-            <Link href="/registro" className="hover:text-white">Crear cuenta</Link>
             <Link href="/privacidad" className="hover:text-white">Aviso de privacidad</Link>
             <Link href="/terminos" className="hover:text-white">Términos y condiciones</Link>
           </nav>

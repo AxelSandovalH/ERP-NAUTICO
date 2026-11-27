@@ -5,8 +5,8 @@ import { MAX_CARACTERES, MAX_PREGUNTAS, type Mensaje } from "@/lib/chat/reglas";
 import { responder, type Guiada } from "@/lib/chat/guiadas";
 import { CONTACTO } from "./contacto";
 
-const SALUDO = "Hola, soy el asistente de FleetNautic. Puedo contarte qué hace el sistema, los planes y la prueba gratis. ¿Qué operas: charters, tours, pesca o buceo?";
-const SUGERENCIAS = ["¿Cuánto cuesta?", "¿Qué incluye la prueba?", "Quiero una demostración"];
+const SALUDO = "Hola, soy el asistente de FleetNautic. Puedo contarte qué hace el sistema y sus planes. ¿Qué operas: charters, tours o renta de embarcaciones?";
+const SUGERENCIAS = ["¿Cuánto cuesta?", "¿Qué incluye cada plan?", "Quiero una demostración"];
 const CLAVE = "chat-sitio:v1";
 
 /** La conversación se guarda solo en esta pestaña. */

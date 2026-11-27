@@ -48,7 +48,7 @@ export function VideoFondo({ src, poster, movil, alt = "", className = "", prior
       </picture>
       <video ref={ref} muted loop playsInline preload="none" aria-hidden onPlaying={() => setListo(true)} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${listo ? "opacity-100" : "opacity-0"}`} />
       {conControl && listo && (
-        <button type="button" onClick={alternar} aria-label={pausado ? "Reproducir video" : "Pausar video"} className="absolute bottom-24 right-6 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-navy/40 text-white backdrop-blur hover:bg-navy/70">
+        <button type="button" onClick={alternar} aria-label={pausado ? "Reproducir video" : "Pausar video"} className="absolute right-5 top-24 z-20 md:bottom-24 md:right-6 md:top-auto flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-navy/40 text-white backdrop-blur hover:bg-navy/70">
           {pausado ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
         </button>
       )}
