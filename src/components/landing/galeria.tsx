@@ -1,25 +1,23 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-const TOMAS = [
-  { clip: "salida", alt: "Embarcaciones de pesca saliendo al amanecer", pie: "La salida" },
-  { clip: "proa", alt: "Yate de pesca navegando frente a la costa", pie: "En ruta" },
-  { clip: "arco", alt: "Embarcaciones junto al Arco de Cabo San Lucas", pie: "El destino" },
-  { clip: "yate", alt: "Yate navegando en mar abierto", pie: "El regreso" },
+const FOTOS = [
+  { foto: "ferretti88", alt: "Yate de lujo frente al Arco de Cabo San Lucas", pie: "Yates" },
+  { foto: "catamaran2", alt: "Catamarán anclado con inflables y tablas", pie: "Catamaranes" },
+  { foto: "waveruner", alt: "Motos acuáticas en la orilla de una playa", pie: "Motos acuáticas" },
+  { foto: "azimut68", alt: "Yate navegando junto a la costa rocosa", pie: "Charters" },
 ];
 
 const entre01 = (n: number) => Math.min(1, Math.max(0, n));
 
-/** Cuatro tomas que suben una tras otra conforme se baja por la página; cada video arranca cuando su columna ya llegó
- *  y se pausa si se regresa o sale de pantalla. Con "menos movimiento" o ahorro de datos quedan las fotos quietas. */
+/** Cuatro fotos que suben una tras otra conforme se baja por la página, mientras cada imagen se va acercando a su encuadre.
+ *  Con "menos movimiento" quedan quietas. */
 export function Galeria() {
   const lista = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     const ul = lista.current;
-    if (!ul) return;
-    const ahorro = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (ahorro || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!ul || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const celdas = Array.from(ul.children) as HTMLElement[];
     let cuadro = 0;
 
@@ -36,11 +34,9 @@ export function Galeria() {
         const marco = celda.firstElementChild as HTMLElement;
         marco.style.transform = `translate3d(0, ${(1 - suave) * 140}px, 0) scale(${0.9 + suave * 0.1})`;
         marco.style.opacity = String(0.15 + suave * 0.85);
-        const video = marco.querySelector("video")!;
-        if (avance > 0 && !video.getAttribute("src")) video.src = video.dataset.src!;
-        const reproducir = avance > 0.55 && r.bottom > 0;
-        if (reproducir && video.paused) video.play().catch(() => {});
-        if (!reproducir && !video.paused) video.pause();
+        // La foto sigue moviéndose mientras la columna cruza la pantalla
+        const paso = entre01((alto - r.top) / (alto + r.height));
+        (marco.firstElementChild as HTMLElement).style.transform = `scale(${1.25 - paso * 0.25})`;
       });
     }
     const pedir = () => { cuadro ||= requestAnimationFrame(pintar); };
@@ -56,13 +52,12 @@ export function Galeria() {
 
   return (
     <ul ref={lista} className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
-      {TOMAS.map((t) => (
-        <li key={t.clip}>
+      {FOTOS.map((f) => (
+        <li key={f.foto}>
           <figure className="relative aspect-[4/5] origin-bottom overflow-hidden rounded-2xl bg-white/5 will-change-transform md:rounded-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/media/v2/g-${t.clip}.jpg`} alt={t.alt} loading="lazy" width={720} height={900} className="absolute inset-0 h-full w-full object-cover" />
-            <video data-src={`/media/v2/g-${t.clip}.mp4`} muted loop playsInline preload="none" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 [&[src]]:opacity-100" poster={`/media/v2/g-${t.clip}.jpg`} />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-4 pt-12 text-sm font-semibold text-white md:p-6 md:pt-16">{t.pie}</figcaption>
+            <img src={`/media/v2/barco-${f.foto}.jpg`} alt={f.alt} loading="lazy" width={1000} height={1250} className="absolute inset-0 h-full w-full object-cover" />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-4 pt-12 text-sm font-semibold text-white md:p-6 md:pt-16">{f.pie}</figcaption>
           </figure>
         </li>
       ))}

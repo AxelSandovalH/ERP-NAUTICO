@@ -5,7 +5,7 @@ type Modulo = { icono: LucideIcon; titulo: string; texto: string };
 
 const GRUPOS: { titulo: string; foto: string; alt: string; modulos: Modulo[] }[] = [
   {
-    titulo: "Reservas y flota", foto: "/media/v2/m-operacion.jpg", alt: "Flota de embarcaciones navegando vista desde el aire",
+    titulo: "Reservas y flota", foto: "/media/v2/erp-flota.jpg", alt: "Persona revisando la flota en una computadora, en su oficina",
     modulos: [
       { icono: CalendarDays, titulo: "Calendario y reservas", texto: "Cada salida por embarcación, día y hora, sin traslapes, con pagos parciales y estados claros." },
       { icono: Ship, titulo: "Flota", texto: "Embarcaciones, tarifas, capacidad y bloqueos por mantenimiento." },
@@ -13,7 +13,7 @@ const GRUPOS: { titulo: string; foto: string; alt: string; modulos: Modulo[] }[]
     ],
   },
   {
-    titulo: "Experiencias", foto: "/media/v2/m-experiencias.jpg", alt: "Pasajeros a bordo de un yate en movimiento",
+    titulo: "Experiencias", foto: "/media/v2/erp-calendario.jpg", alt: "Calendario de salidas del día en una pantalla de la oficina",
     modulos: [
       { icono: Compass, titulo: "Actividades", texto: "Experiencias por persona con cupo, reservas y cobros, ligadas a tu calendario." },
       { icono: Waves, titulo: "Buceo", texto: "Certificación y exención de cada buceador, y equipo y tanques bajo control." },
@@ -21,7 +21,7 @@ const GRUPOS: { titulo: string; foto: string; alt: string; modulos: Modulo[] }[]
     ],
   },
   {
-    titulo: "Tu equipo", foto: "/media/v2/m-equipo.jpg", alt: "Tripulación en el puente de un yate de pesca",
+    titulo: "Tu equipo", foto: "/media/v2/erp-checador.jpg", alt: "Checador de asistencia con lector de tarjetas",
     modulos: [
       { icono: UsersRound, titulo: "Equipo y tripulación", texto: "Asigna a quien sale en cada reserva, con su hora de llegada." },
       { icono: CalendarClock, titulo: "Horarios", texto: "Turnos, descansos y vacaciones; cada persona ve su semana en el celular." },
@@ -30,7 +30,7 @@ const GRUPOS: { titulo: string; foto: string; alt: string; modulos: Modulo[] }[]
     ],
   },
   {
-    titulo: "Dinero y control", foto: "/media/marina-atardecer.jpg", alt: "Marina con veleros al atardecer",
+    titulo: "Dinero y control", foto: "/media/v2/erp-reportes.jpg", alt: "Computadora con las gráficas del reporte mensual",
     modulos: [
       { icono: Wallet, titulo: "Ingresos y gastos", texto: "Efectivo, bancos y tarjetas en pesos y dólares, con comprobantes por foto." },
       { icono: Landmark, titulo: "Conciliación bancaria", texto: "Importa tu estado de cuenta, concilia con sugerencias y cierra el mes." },
@@ -49,8 +49,12 @@ export function Modulos({ serif }: { serif: string }) {
       {GRUPOS.map((g, i) => (
         <Aparece key={g.titulo}>
           <article className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={g.foto} alt={g.alt} loading="lazy" width={1200} height={1500} className={`aspect-[4/3] w-full rounded-3xl object-cover shadow-xl lg:aspect-[4/5] ${i % 2 ? "lg:order-2" : ""}`} />
+            <figure className={i % 2 ? "lg:order-2" : ""}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={g.foto} alt={g.alt} loading="lazy" width={1200} height={900} className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
+              {/* Las fotos son de un sistema hecho a la medida, no de pantallas de FleetNautic: se dice tal cual */}
+              <figcaption className="mt-3 text-xs text-muted">Sistema a la medida que desarrollamos, en operación en Los Cabos.</figcaption>
+            </figure>
             <div>
               <h3 className={`${serif} text-4xl italic text-brand md:text-5xl`}>{g.titulo}</h3>
               <ul className={`mt-10 grid gap-9 ${g.modulos.length > 4 ? "sm:grid-cols-2 sm:gap-x-8" : ""}`}>

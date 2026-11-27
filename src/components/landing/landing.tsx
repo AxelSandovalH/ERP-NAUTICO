@@ -144,10 +144,10 @@ export function Landing() {
           </div>
         </section>
 
-        {/* Galería: se anima con el scroll */}
+        {/* Galería de fotos: se anima con el scroll */}
         <section aria-label="Galería" className="overflow-hidden bg-navy pb-10 pt-28 text-white md:pt-36">
           <div className="mx-auto max-w-7xl px-5 md:px-10">
-            <Encabeza oscuro sobre="Desde el mar" titulo="Del amanecer" acento="al último atraque" />
+            <Encabeza oscuro sobre="Tu flota" titulo="Cada embarcación," acento="en su lugar" />
             <div className="mt-14"><Galeria /></div>
           </div>
         </section>
@@ -216,7 +216,7 @@ export function Landing() {
         {/* Cierre */}
         <section className="relative overflow-hidden bg-navy py-28 text-center text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/v2/flota.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55" />
+          <img src="/media/v2/bahia-cabo.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-55" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy via-navy/60 to-navy/40" />
           <div className="relative mx-auto max-w-3xl px-5">
             <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">Pon tu flota en orden <em className={`${serif.className} whitespace-nowrap font-normal italic text-pato`}>esta semana</em></h2>

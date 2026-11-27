@@ -126,18 +126,18 @@ function Traslado() {
   );
 }
 
-const PIEZAS: { corto: string; titulo: string; texto: string; foto: string; Vista: () => ReactNode }[] = [
-  { corto: "Reservas", titulo: "Reservas con pagos parciales", texto: "Anticipos, saldo pendiente y estado de cada salida.", foto: "barco", Vista: Reserva },
-  { corto: "Equipo", titulo: "Equipo asignado por salida", texto: "Quién sale en cada reserva y a qué hora llega.", foto: "salida", Vista: Equipo },
-  { corto: "Horarios", titulo: "Horarios de la semana", texto: "Turnos, vacaciones y descansos en una sola vista.", foto: "proa", Vista: Horario },
-  { corto: "Conciliación", titulo: "Conciliación bancaria", texto: "Tu estado de cuenta contra tus ingresos y gastos.", foto: "bahia", Vista: Conciliacion },
-  { corto: "Facturación", titulo: "Facturación CFDI · próximamente", texto: "Facturas de lo que cobras, con IVA desglosado.", foto: "yate", Vista: Factura },
-  { corto: "Inventario", titulo: "Inventario con alertas", texto: "Insumos por bodega y aviso al llegar al mínimo.", foto: "flota", Vista: Inventario },
-  { corto: "Reportes", titulo: "Reportes de rentabilidad", texto: "Ingresos, gastos y utilidad, mes a mes.", foto: "arco", Vista: Reporte },
-  { corto: "Traslados", titulo: "Traslados de clientes", texto: "Unidad, chofer, ruta y su cobro.", foto: "portada", Vista: Traslado },
+const PIEZAS: { corto: string; titulo: string; texto: string; Vista: () => ReactNode }[] = [
+  { corto: "Reservas", titulo: "Reservas con pagos parciales", texto: "Anticipos, saldo pendiente y estado de cada salida.", Vista: Reserva },
+  { corto: "Equipo", titulo: "Equipo asignado por salida", texto: "Quién sale en cada reserva y a qué hora llega.", Vista: Equipo },
+  { corto: "Horarios", titulo: "Horarios de la semana", texto: "Turnos, vacaciones y descansos en una sola vista.", Vista: Horario },
+  { corto: "Conciliación", titulo: "Conciliación bancaria", texto: "Tu estado de cuenta contra tus ingresos y gastos.", Vista: Conciliacion },
+  { corto: "Facturación", titulo: "Facturación CFDI · próximamente", texto: "Facturas de lo que cobras, con IVA desglosado.", Vista: Factura },
+  { corto: "Inventario", titulo: "Inventario con alertas", texto: "Insumos por bodega y aviso al llegar al mínimo.", Vista: Inventario },
+  { corto: "Reportes", titulo: "Reportes de rentabilidad", texto: "Ingresos, gastos y utilidad, mes a mes.", Vista: Reporte },
+  { corto: "Traslados", titulo: "Traslados de clientes", texto: "Unidad, chofer, ruta y su cobro.", Vista: Traslado },
 ];
 
-/** Un módulo a la vez, en grande y sobre una foto: se elige en la lista (también con las flechas del teclado). */
+/** Un módulo a la vez, en grande: se elige en la lista (también con las flechas del teclado). */
 export function Vitrina() {
   const [activa, setActiva] = useState(0);
   const id = useId();
@@ -174,11 +174,8 @@ export function Vitrina() {
         {PIEZAS.map((p, i) => {
           const sel = i === activa;
           return (
-            <div key={p.corto} role="tabpanel" id={`${id}-v${i}`} aria-labelledby={`${id}-t${i}`} inert={!sel} className={`relative col-start-1 row-start-1 flex min-h-[24rem] flex-col overflow-hidden rounded-3xl bg-navy transition-opacity duration-500 motion-reduce:transition-none md:min-h-[34rem] ${sel ? "opacity-100" : "invisible opacity-0"}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/media/v2/${p.foto}.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/50 to-transparent" />
-              <div className="relative flex flex-1 items-end justify-center p-5 md:p-10">
+            <div key={p.corto} role="tabpanel" id={`${id}-v${i}`} aria-labelledby={`${id}-t${i}`} inert={!sel} className={`relative col-start-1 row-start-1 flex min-h-[24rem] flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-navy to-brand transition-opacity duration-500 motion-reduce:transition-none md:min-h-[34rem] ${sel ? "opacity-100" : "invisible opacity-0"}`}>
+              <div className="relative flex flex-1 items-center justify-center p-5 md:p-12">
                 <div aria-hidden className={`w-full max-w-sm select-none rounded-2xl bg-surface p-3 text-left shadow-2xl transition-transform duration-500 motion-reduce:transition-none md:[zoom:1.25] ${sel ? "translate-y-0" : "translate-y-6"}`}>
                   <div className="rounded-xl border border-line bg-background p-4"><p.Vista /></div>
                 </div>
