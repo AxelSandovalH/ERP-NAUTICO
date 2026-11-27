@@ -17,6 +17,9 @@ import { VideoFondo } from "./video-fondo";
 import { Modulos } from "./modulos";
 import { Galeria } from "./galeria";
 import { Preguntas } from "./preguntas";
+import { Chat } from "./chat";
+import { chatConIa } from "@/lib/chat/activo";
+import { respuestasGuiadas } from "@/lib/chat/respuestas";
 
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
@@ -252,6 +255,7 @@ export function Landing() {
         </div>
         <p className="mx-auto mt-8 max-w-7xl px-5 text-xs md:px-10">© {new Date().getFullYear()} FleetNautic</p>
       </footer>
+      <Chat ia={chatConIa()} guiadas={respuestasGuiadas()} />
     </div>
   );
 }

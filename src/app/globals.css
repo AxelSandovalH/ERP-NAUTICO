@@ -116,3 +116,6 @@ body {
   .cal .fc .fc-daygrid-day-frame { min-height: 96px; }
   .cal .fc .fc-toolbar-title { font-size: 0.95rem; }
 }
+
+/* Aro que late alrededor del botón del chat de la portada */
+@keyframes pulso-chat { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.55); opacity: 0; } }
