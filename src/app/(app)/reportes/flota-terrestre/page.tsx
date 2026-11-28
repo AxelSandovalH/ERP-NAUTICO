@@ -8,20 +8,25 @@ import { ReportesMarco } from "@/components/reportes-marco";
 import { Tile } from "@/components/graficas/tile";
 import { GraficaMensual } from "@/components/graficas/grafica-mensual";
 import { BarrasHorizontales } from "@/components/graficas/barras-horizontales";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Reporte de flota terrestre · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Reporte de flota terrestre")} · FleetNautic` };
+}
 export const maxDuration = 120;
 
 export default async function ReporteFlotaTerrestre({ searchParams }: { searchParams: Promise<{ rango?: string }> }) {
+  const tr = await getT();
   const { s, id, periodo } = await contextoReporte(searchParams, "transporte");
   const t = await withTenant(s.tenantId, (tx) => reporteTransporte(tx, periodo), { timeoutMs: 60_000 });
   const m = s.moneda;
   const tabla = (titulo: string, filas: FilaRecurso[]) => (
     <div>
       <h2 className="mb-3 font-semibold">{titulo}</h2>
-      {filas.length === 0 ? <Vacio>Sin traslados en este periodo.</Vacio> : (
+      {filas.length === 0 ? <Vacio>{tr("Sin traslados en este periodo.")}</Vacio> : (
         <Tabla>
-          <thead><tr><Th>{titulo.includes("unidad") ? "Unidad" : "Chofer"}</Th><Th>Traslados</Th><Th>Pasajeros</Th><Th>Ventas</Th><Th>Gastos</Th><Th>Resultado</Th></tr></thead>
+          <thead><tr><Th>{titulo.includes("unidad") ? tr("Unidad") : tr("Chofer")}</Th><Th>{tr("Traslados")}</Th><Th>{tr("Pasajeros")}</Th><Th>{tr("Ventas")}</Th><Th>{tr("Gastos")}</Th><Th>{tr("Resultado")}</Th></tr></thead>
           <tbody>
             {filas.map((f) => (
               <tr key={f.clave}>
@@ -35,25 +40,25 @@ export default async function ReporteFlotaTerrestre({ searchParams }: { searchPa
     </div>
   );
   return (
-    <ReportesMarco titulo="Reporte de flota terrestre" base="/reportes/flota-terrestre" id={id} periodo={periodo}>
+    <ReportesMarco titulo={tr("Reporte de flota terrestre")} base="/reportes/flota-terrestre" id={id} periodo={periodo}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile etiqueta="Traslados" valor={String(t.traslados)} variacion={variacion(t.traslados, t.previos.traslados)} nota={`${t.pax} pasajeros`} />
-        <Tile etiqueta="Ventas de traslados" valor={dinero(t.ventas, m)} variacion={variacion(t.ventas, t.previos.ventas)} nota={`Cobrado ${dinero(t.cobrado, m)}`} />
-        <Tile etiqueta="Gastos de traslados" valor={dinero(t.gastos, m)} subeEsBueno={false} nota="Gasolina, casetas, transportistas" />
-        <Tile etiqueta="Resultado" valor={dinero(t.resultado, m)} nota="Ventas − gastos ligados" />
+        <Tile etiqueta={tr("Traslados")} valor={String(t.traslados)} variacion={variacion(t.traslados, t.previos.traslados)} nota={tr("{0} pasajeros", { 0: t.pax })} />
+        <Tile etiqueta={tr("Ventas de traslados")} valor={dinero(t.ventas, m)} variacion={variacion(t.ventas, t.previos.ventas)} nota={tr("Cobrado {0}", { 0: dinero(t.cobrado, m) })} />
+        <Tile etiqueta={tr("Gastos de traslados")} valor={dinero(t.gastos, m)} subeEsBueno={false} nota={tr("Gasolina, casetas, transportistas")} />
+        <Tile etiqueta={tr("Resultado")} valor={dinero(t.resultado, m)} nota={tr("Ventas − gastos ligados")} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 font-semibold">Ventas de traslados por mes</h2>
-          <GraficaMensual titulo="Ventas de traslados por mes" meses={periodo.meses} moneda={m} series={[{ nombre: "Ventas", valores: t.porMes, variable: "--serie-1" }]} />
+          <h2 className="mb-3 font-semibold">{tr("Ventas de traslados por mes")}</h2>
+          <GraficaMensual titulo={tr("Ventas de traslados por mes")} meses={periodo.meses} moneda={m} series={[{ nombre: tr("Ventas"), valores: t.porMes, variable: "--serie-1" }]} />
         </Card>
         <Card>
-          <h2 className="mb-3 font-semibold">Ventas por unidad</h2>
+          <h2 className="mb-3 font-semibold">{tr("Ventas por unidad")}</h2>
           <BarrasHorizontales moneda={m} items={t.porUnidad.map((f) => ({ etiqueta: f.nombre, centavos: f.ventas }))} />
         </Card>
       </div>
-      {tabla("Rendimiento por unidad", t.porUnidad)}
-      {tabla("Rendimiento por chofer", t.porChofer)}
+      {tabla(tr("Rendimiento por unidad"), t.porUnidad)}
+      {tabla(tr("Rendimiento por chofer"), t.porChofer)}
     </ReportesMarco>
   );
 }

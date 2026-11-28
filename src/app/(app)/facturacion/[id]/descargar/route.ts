@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { NextResponse } from "next/server";
 import { requireModulo } from "@/lib/auth/session";
 import { withTenant } from "@/lib/db/tenant";
@@ -16,7 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!url) return new Response(`El ${tipo.toUpperCase()} aún no está disponible.`, { status: 404 });
     return NextResponse.redirect(url, 302);
   } catch (e) {
-    if (e instanceof ErrorFacturacion) return new Response(e.message, { status: 409 });
+    if (e instanceof ErrorFacturacion) return new Response((await getT())(e.message), { status: 409 });
     throw e;
   }
 }

@@ -1,3 +1,4 @@
+import { periodoEnIdioma } from "@/lib/fechas";
 import Link from "next/link";
 import { requireModulo } from "@/lib/auth/session";
 import { withTenant } from "@/lib/db/tenant";
@@ -6,8 +7,12 @@ import { clasificarDias, contar, type EstadoDia } from "@/lib/nomina/calculo";
 import { diasEntre, periodoAnterior, periodoDe, periodoSiguiente, type Periodicidad } from "@/lib/nomina/periodos";
 import { PERIODICIDADES, SIMBOLO_DIA } from "@/lib/etiquetas";
 import { BotonLink, PageHeader, Tabla, Td, Th, Vacio } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Resumen de asistencia · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Resumen de asistencia")} · FleetNautic` };
+}
 
 const COLOR: Record<string, string> = {
   TRABAJO: "text-emerald-600", VACACIONES: "text-sky-600", FALTA: "text-red-600 font-bold", PERMISO: "text-amber-600",
@@ -15,6 +20,7 @@ const COLOR: Record<string, string> = {
 };
 
 export default async function ResumenPage({ searchParams }: { searchParams: Promise<{ p?: string; fecha?: string }> }) {
+  const tr = await getT();
   const sp = await searchParams;
   const s = await requireModulo("asistencia", "asistencia:administrar");
   const per: Periodicidad = sp.p && sp.p in PERIODICIDADES ? (sp.p as Periodicidad) : "QUINCENAL";
@@ -36,26 +42,26 @@ export default async function ResumenPage({ searchParams }: { searchParams: Prom
   const enlace = (p: Periodicidad, fecha: string) => `/asistencia/resumen?p=${p}&fecha=${fecha}`;
   return (
     <>
-      <Link href="/asistencia" className="mb-3 inline-block text-sm text-muted hover:text-foreground">← Asistencia</Link>
-      <PageHeader titulo="Resumen de asistencia" sub={periodo.etiqueta}
+      <Link href="/asistencia" className="mb-3 inline-block text-sm text-muted hover:text-foreground">{tr("← Asistencia")}</Link>
+      <PageHeader titulo={tr("Resumen de asistencia")} sub={periodoEnIdioma(periodo.etiqueta, tr.idioma)}
         acciones={<>
           <BotonLink variante="suave" href={enlace(per, periodoAnterior(per, periodo).inicio)}>←</BotonLink>
-          <BotonLink variante="suave" href={enlace(per, hoyIso(s.zonaHoraria))}>Actual</BotonLink>
+          <BotonLink variante="suave" href={enlace(per, hoyIso(s.zonaHoraria))}>{tr("Actual")}</BotonLink>
           <BotonLink variante="suave" href={enlace(per, periodoSiguiente(per, periodo).inicio)}>→</BotonLink>
         </>} />
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         {Object.entries(PERIODICIDADES).map(([k, l]) => (
-          <Link key={k} href={enlace(k as Periodicidad, periodo.inicio)} className={`rounded-full border px-3 py-1 ${k === per ? "border-brand bg-brand-soft font-medium text-brand" : "border-line"}`}>{l}</Link>
+          <Link key={k} href={enlace(k as Periodicidad, periodo.inicio)} className={`rounded-full border px-3 py-1 ${k === per ? "border-brand bg-brand-soft font-medium text-brand" : "border-line"}`}>{tr(l)}</Link>
         ))}
-        <span className="ml-2 text-xs text-muted">✓ trabajó · V vacaciones · D descanso · I incapacidad · P permiso sin goce · F falta · · sin registro</span>
+        <span className="ml-2 text-xs text-muted">{tr("✓ trabajó · V vacaciones · D descanso · I incapacidad · P permiso sin goce · F falta · · sin registro")}</span>
       </div>
-      {filas.length === 0 ? <Vacio>No hay empleados activos.</Vacio> : (
+      {filas.length === 0 ? <Vacio>{tr("No hay empleados activos.")}</Vacio> : (
         <Tabla>
           <thead>
             <tr>
-              <Th>Empleado</Th>
+              <Th>{tr("Empleado")}</Th>
               {dias.map((d) => <Th key={d} className="px-1 text-center">{Number(d.slice(8))}</Th>)}
-              <Th>Trab.</Th><Th>Faltas</Th><Th>Sin reg.</Th>
+              <Th>{tr("Trab.")}</Th><Th>{tr("Faltas")}</Th><Th>{tr("Sin reg.")}</Th>
             </tr>
           </thead>
           <tbody>
@@ -64,7 +70,7 @@ export default async function ResumenPage({ searchParams }: { searchParams: Prom
                 <Td className="whitespace-nowrap font-medium">{e.nombre} {e.apellido}</Td>
                 {cl.map((d) => {
                   const porVenir = d.estado === "SIN_REGISTRO" && d.fecha >= hoy; // hoy aún puede checar
-                  return <Td key={d.fecha} className={`px-1 text-center ${porVenir ? "text-muted/30" : COLOR[d.estado]}`} title={`${d.fecha}: ${porVenir ? "por venir" : d.estado}${d.origen === "manual" ? " (corregido)" : ""}`}>{porVenir ? "" : SIMBOLO_DIA[d.estado]}</Td>;
+                  return <Td key={d.fecha} className={`px-1 text-center ${porVenir ? "text-muted/30" : COLOR[d.estado]}`} title={`${d.fecha}: ${porVenir ? tr("por venir") : d.estado}${d.origen === "manual" ? tr(" (corregido)") : ""}`}>{porVenir ? "" : SIMBOLO_DIA[d.estado]}</Td>;
                 })}
                 <Td className="text-center font-semibold">{c.trabajados}</Td>
                 <Td className="text-center">{c.falta || "—"}</Td>

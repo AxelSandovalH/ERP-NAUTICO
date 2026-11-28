@@ -6,10 +6,15 @@ import { Card, PageHeader } from "@/components/ui";
 import { Formulario } from "@/components/formulario";
 import { CamposTraslado } from "@/components/transporte/form-traslado";
 import { guardarTrasladoAccion } from "../actions";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Nuevo traslado · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Nuevo traslado")} · FleetNautic` };
+}
 
 export default async function NuevoTrasladoPage({ searchParams }: { searchParams: Promise<{ reserva?: string }> }) {
+  const tr = await getT();
   const q = await searchParams;
   const s = await requireModulo("transporte", "transporte:gestionar");
   const hoy = hoyIso(s.zonaHoraria);
@@ -24,9 +29,9 @@ export default async function NuevoTrasladoPage({ searchParams }: { searchParams
 
   return (
     <>
-      <PageHeader titulo="Nuevo traslado" sub="Recoger o regresar a los clientes de una reserva" />
+      <PageHeader titulo={tr("Nuevo traslado")} sub={tr("Recoger o regresar a los clientes de una reserva")} />
       <Card>
-        <Formulario accion={guardarTrasladoAccion.bind(null, null)} enviar="Crear traslado">
+        <Formulario accion={guardarTrasladoAccion.bind(null, null)} enviar={tr("Crear traslado")}>
           <CamposTraslado
             reservaId={elegida?.id}
             reservas={d.reservas.map((r) => ({ id: r.id, etiqueta: `#${r.folio} · ${r.cliente.nombre} · ${aIso(r.fecha)} ${minutosAHora(r.inicioMin)} · ${r.embarcacion.nombre} · ${r.pax} pax` }))}

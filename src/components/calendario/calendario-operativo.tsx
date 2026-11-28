@@ -15,6 +15,8 @@ import { CalendarClock, Compass, Plus, Search, Ship, Users, Wrench, X } from "lu
 import type { BarcoFlota, EventoCal, PropBloqueo, PropReserva, PropSalida } from "@/lib/calendario/tipos";
 import { DisponibilidadDia } from "./disponibilidad-dia";
 import { EventoTooltip, type TooltipEstado } from "./evento-tooltip";
+import { useT } from "@/lib/i18n/client";
+import type { Traductor } from "@/lib/i18n/traducir";
 
 type Props = {
   eventosIniciales: EventoCal[];
@@ -52,6 +54,7 @@ function horaLarga(hhmm: string) {
 const ORDEN = "start,-duration,allDay,title";
 
 export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCrear, moneda, vistaInicial, fechaInicial }: Props) {
+  const tr = useT();
   const router = useRouter();
   const calRef = useRef<FullCalendar>(null);
   const [eventos, setEventos] = useState<EventoCal[]>(eventosIniciales);
@@ -210,13 +213,13 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
       {/* Encabezado: título, resumen del día y acciones en una sola fila */}
       <div className="flex shrink-0 flex-wrap items-center gap-3">
         <div className="shrink-0">
-          <h1 className="text-lg font-bold leading-tight">Calendario operativo</h1>
-          <p className="text-[11px] text-muted">Fuente única de verdad de la operación</p>
+          <h1 className="text-lg font-bold leading-tight">{tr("Calendario operativo")}</h1>
+          <p className="text-[11px] text-muted">{tr("Fuente única de verdad de la operación")}</p>
         </div>
         {resumenDia && (
           <div className="mx-auto flex items-center gap-2">
             <span className="flex items-center gap-1.5 rounded-lg border border-line bg-brand-soft px-2.5 py-1 text-sm">
-              <Ship className="h-3.5 w-3.5 text-brand" /><b>{resumenDia.salidas}</b><span className="text-xs text-muted">salidas</span>
+              <Ship className="h-3.5 w-3.5 text-brand" /><b>{resumenDia.salidas}</b><span className="text-xs text-muted">{tr("salidas")}</span>
             </span>
             <span className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-sm">
               <Users className="h-3.5 w-3.5 text-muted" /><b>{resumenDia.pax}</b><span className="text-xs text-muted">pax</span>
@@ -226,13 +229,11 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
         <div className="ml-auto flex items-center gap-2">
           <button onClick={() => setDispOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium hover:bg-brand-soft">
-            <CalendarClock className="h-4 w-4" /> Disponibilidad
-          </button>
+            <CalendarClock className="h-4 w-4" />{tr(" Disponibilidad")}</button>
           {puedeCrear && (
             <Link href={`/reservas/nueva?fecha=${fechaNueva}`}
               className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-sm font-medium text-brand-fg hover:opacity-90">
-              <Plus className="h-4 w-4" /> Nueva reserva
-            </Link>
+              <Plus className="h-4 w-4" />{tr(" Nueva reserva")}</Link>
           )}
         </div>
       </div>
@@ -241,19 +242,17 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
       <div className="flex max-w-full shrink-0 items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
         <div className="relative shrink-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-          <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar cliente, barco…"
+          <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder={tr("Buscar cliente, barco…")}
             className="h-8 w-48 rounded-full border border-line bg-surface pl-8 pr-7 text-[12px] outline-none transition-all focus:w-60 focus:border-brand" />
           {busqueda && (
-            <button onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-foreground">
+            <button onClick={() => setBusqueda("")} aria-label={tr("Limpiar búsqueda")} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-foreground">
               <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
         <button onClick={() => setFiltros(new Set())}
           className="shrink-0 whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-muted transition-all hover:bg-brand-soft"
-          style={{ opacity: filtros.size > 0 ? 1 : 0, pointerEvents: filtros.size > 0 ? "auto" : "none" }}>
-          ✕ Todos
-        </button>
+          style={{ opacity: filtros.size > 0 ? 1 : 0, pointerEvents: filtros.size > 0 ? "auto" : "none" }}>{tr("✕ Todos")}</button>
         {embarcacionesConEventos.map((b) => {
           const sel = filtros.has(b.id);
           const activo = filtros.size === 0 || sel;
@@ -268,25 +267,24 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
         <button onClick={() => setVerBloqueos((v) => !v)}
           className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-slate-700 px-2.5 py-1 text-[11px] font-medium text-white transition-all"
           style={{ opacity: verBloqueos ? 1 : 0.3 }}>
-          <Wrench className="h-3 w-3" /> Bloqueos
-        </button>
+          <Wrench className="h-3 w-3" />{tr(" Bloqueos")}</button>
         <span className="ml-1 hidden shrink-0 items-center gap-1.5 whitespace-nowrap text-[11px] text-muted md:flex">
-          <span className="inline-block h-3 w-5 rounded-sm" style={{ background: `${RAYAS}, ${LAVADO}, #0369a1` }} /> sin anticipo
-        </span>
+          <span className="inline-block h-3 w-5 rounded-sm" style={{ background: `${RAYAS}, ${LAVADO}, #0369a1` }} />{tr(" sin anticipo")}</span>
       </div>
 
       <div className="min-h-0 flex-1">
         <FullCalendar
           ref={calRef}
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
-          locale={esLocale}
+          locale={tr.idioma === "en" ? "en" : esLocale}
+          firstDay={1}
           initialView={vista}
           initialDate={fechaInicial}
-          customButtons={{ listaBtn: { text: "Lista", click: () => calRef.current?.getApi().changeView("listWeek") } }}
+          customButtons={{ listaBtn: { text: tr("Lista"), click: () => calRef.current?.getApi().changeView("listWeek") } }}
           headerToolbar={movil
             ? { left: "prev,next", center: "title", right: "dayGridMonth,timeGridDay" }
             : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay,listaBtn" }}
-          buttonText={{ today: "Hoy", month: "Mes", week: "Semana", day: "Día" }}
+          buttonText={{ today: tr("Hoy"), month: tr("Mes"), week: tr("Semana"), day: tr("Día") }}
           slotMinTime={rangoDia?.desde ?? "00:00:00"}
           slotMaxTime={rangoDia?.hasta ?? "24:00:00"}
           scrollTime={rangoDia?.desde ?? "07:00:00"}
@@ -301,7 +299,7 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
           datesSet={alCambiarRango}
           eventMouseEnter={alEntrar}
           eventMouseLeave={() => setTooltip(null)}
-          eventContent={(info) => renderEvento(info, movil)}
+          eventContent={(info) => renderEvento(info, movil, tr)}
           eventOrder={ORDEN}
           navLinks
           navLinkDayClick={(date) => calRef.current?.getApi().changeView("timeGridDay", date)}
@@ -317,7 +315,7 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
           eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12: true }}
           listDaySideFormat={{ weekday: "long" }}
           listDayFormat={{ day: "numeric", month: "long", year: "numeric" }}
-          noEventsContent="Sin actividad para este período"
+          noEventsContent={tr("Sin actividad para este período")}
           eventDidMount={(info) => {
             const p = info.event.extendedProps as PropReserva | PropBloqueo;
             // Rayas + lavado: solo vistas de cuadrícula (la lista usa su propio estilo)
@@ -335,18 +333,16 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
         <div className="fixed inset-0 z-40 flex justify-end bg-black/30" onClick={() => setBloqueoSel(null)}>
           <aside className="h-full w-full max-w-sm overflow-y-auto bg-surface p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-semibold"><Wrench className="h-4 w-4" /> Bloqueo</h2>
-              <button onClick={() => setBloqueoSel(null)} aria-label="Cerrar"><X className="h-5 w-5" /></button>
+              <h2 className="flex items-center gap-2 font-semibold"><Wrench className="h-4 w-4" />{tr(" Bloqueo")}</h2>
+              <button onClick={() => setBloqueoSel(null)} aria-label={tr("Cerrar")}><X className="h-5 w-5" /></button>
             </div>
             <dl className="grid grid-cols-[90px_1fr] gap-y-2 text-sm">
-              <dt className="text-muted">Embarcación</dt><dd>{bloqueoSel.embarcacion}</dd>
-              <dt className="text-muted">Desde</dt><dd>{bloqueoSel.desde}</dd>
-              <dt className="text-muted">Hasta</dt><dd>{bloqueoSel.hasta}</dd>
-              <dt className="text-muted">Motivo</dt><dd>{bloqueoSel.motivo}</dd>
+              <dt className="text-muted">{tr("Embarcación")}</dt><dd>{bloqueoSel.embarcacion}</dd>
+              <dt className="text-muted">{tr("Desde")}</dt><dd>{bloqueoSel.desde}</dd>
+              <dt className="text-muted">{tr("Hasta")}</dt><dd>{bloqueoSel.hasta}</dd>
+              <dt className="text-muted">{tr("Motivo")}</dt><dd>{bloqueoSel.motivo}</dd>
             </dl>
-            <Link href={`/flota/${bloqueoSel.embarcacionId}`} className="mt-5 inline-block text-sm font-medium text-brand">
-              Ver en la ficha de la embarcación →
-            </Link>
+            <Link href={`/flota/${bloqueoSel.embarcacionId}`} className="mt-5 inline-block text-sm font-medium text-brand">{tr("Ver en la ficha de la embarcación →")}</Link>
           </aside>
         </div>
       )}
@@ -357,7 +353,7 @@ export function CalendarioOperativo({ eventosIniciales, ventana, flota, puedeCre
 }
 
 /* ─── render de eventos por vista ─────────────────────────────── */
-function renderEvento(info: EventContentArg, movil: boolean) {
+function renderEvento(info: EventContentArg, movil: boolean, tr: Traductor) {
   const p = info.event.extendedProps as PropReserva | PropBloqueo | PropSalida;
   const bg = info.event.backgroundColor;
   const vista = info.view.type;
@@ -374,7 +370,7 @@ function renderEvento(info: EventContentArg, movil: boolean) {
           <Compass className="h-3.5 w-3.5 shrink-0" style={{ color: bg }} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{p.actividad}</p>
-            <p className="text-xs text-muted">{horaLarga(p.horaInicio)} – {horaLarga(p.horaFin)} · {p.ocupados} de {p.cupo} lugares{p.embarcacion ? ` · ${p.embarcacion}` : ""}</p>
+            <p className="text-xs text-muted">{horaLarga(p.horaInicio)} – {horaLarga(p.horaFin)} · {p.ocupados}{tr(" de ")}{p.cupo}{tr(" lugares")}{p.embarcacion ? ` · ${p.embarcacion}` : ""}</p>
           </div>
         </div>
       );
@@ -394,11 +390,11 @@ function renderEvento(info: EventContentArg, movil: boolean) {
         <div className="flex items-center gap-1.5">
           <Compass className="h-3 w-3 shrink-0" />
           <span className="shrink-0 text-[11px] font-bold">{horaLarga(p.horaInicio)} – {horaLarga(p.horaFin)}</span>
-          {llena && <span className="rounded-full bg-black/15 px-1.5 py-0.5 text-[9px]">Llena</span>}
+          {llena && <span className="rounded-full bg-black/15 px-1.5 py-0.5 text-[9px]">{tr("Llena")}</span>}
         </div>
         <p className="truncate text-[13px] font-bold leading-snug">{p.actividad}</p>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <span className="flex shrink-0 items-center gap-1"><Users className="h-3 w-3" />{p.ocupados} de {p.cupo}</span>
+          <span className="flex shrink-0 items-center gap-1"><Users className="h-3 w-3" />{p.ocupados}{tr(" de ")}{p.cupo}</span>
           {p.embarcacion && <span className="flex min-w-0 items-center gap-1"><Ship className="h-3 w-3 shrink-0" /><span className="truncate">{p.embarcacion}</span></span>}
         </div>
       </div>
@@ -413,14 +409,14 @@ function renderEvento(info: EventContentArg, movil: boolean) {
           <div className="w-1 shrink-0 self-stretch rounded-full" style={{ backgroundColor: bg }} />
           <Wrench className="h-3.5 w-3.5 shrink-0" style={{ color: bg }} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">Bloqueo · {p.embarcacion}</p>
+            <p className="truncate text-sm font-semibold">{tr("Bloqueo")} · {p.embarcacion}</p>
             <p className="text-xs text-muted">{p.motivo} · {p.desde} → {p.hasta}</p>
           </div>
         </div>
       );
     }
     // En angosto el rótulo arranca por el barco: el ícono ya dice que es un bloqueo
-    const texto = movil ? p.embarcacion : `Bloqueo · ${p.embarcacion}`;
+    const texto = movil ? p.embarcacion : `${tr("Bloqueo")} · ${p.embarcacion}`;
     return (
       <div className={`flex w-full items-center gap-1 overflow-hidden rounded-md px-1.5 py-[2px] ${txt}`} style={{ backgroundColor: bg }}>
         <Wrench className="h-2.5 w-2.5 shrink-0 opacity-85" />
@@ -461,7 +457,7 @@ function renderEvento(info: EventContentArg, movil: boolean) {
           </div>
         </div>
         <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ backgroundColor: bg, color: p.textoOscuro ? "#0f172a" : "#fff" }}>
-          {ESTADO_LABEL[p.estado]}
+          {tr(ESTADO_LABEL[p.estado])}
         </span>
       </div>
     );
@@ -472,7 +468,7 @@ function renderEvento(info: EventContentArg, movil: boolean) {
       <div className={`flex h-full w-full flex-col gap-1 overflow-hidden ${movil ? "px-2 py-1" : "px-3 py-2"} ${txt}`}>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="shrink-0 text-[11px] font-bold">{horaLarga(p.horaInicio)} – {horaLarga(p.horaFin)}</span>
-          <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[9px]">{ESTADO_LABEL[p.estado]}</span>
+          <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[9px]">{tr(ESTADO_LABEL[p.estado])}</span>
         </div>
         <p className="truncate text-[13px] font-bold leading-snug">{info.event.title}</p>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
@@ -481,7 +477,7 @@ function renderEvento(info: EventContentArg, movil: boolean) {
         </div>
         {p.cobro !== "LIQUIDADA" && (
           <span className="mt-auto w-fit rounded-full bg-black/10 px-1.5 py-0.5 text-[9px]">
-            {p.cobro === "PARCIAL" ? "Anticipo recibido" : "Sin anticipo"}
+            {tr(p.cobro === "PARCIAL" ? "Anticipo recibido" : "Sin anticipo")}
           </span>
         )}
       </div>

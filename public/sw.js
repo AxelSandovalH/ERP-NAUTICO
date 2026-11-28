@@ -1,6 +1,6 @@
 // Service worker de FleetNautic. A propósito NO guarda páginas ni datos: la información de cada empresa
 // siempre se pide al servidor. Solo muestra un aviso cuando no hay conexión.
-const CACHE = "fleetnautic-v1";
+const CACHE = "fleetnautic-v2";
 const SIN_CONEXION = "/sin-conexion.html";
 const ARCHIVOS = [SIN_CONEXION, "/icons/icon-192.png"];
 

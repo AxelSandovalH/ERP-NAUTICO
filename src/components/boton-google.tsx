@@ -1,14 +1,16 @@
 import { entrarConGoogle } from "@/app/(auth)/actions";
+import { getT } from "@/lib/i18n/server";
 
 /** "Continuar con Google": formulario con server action, funciona sin JavaScript.
  *  Solo se muestra con NEXT_PUBLIC_GOOGLE_AUTH=true, para activarlo cuando el
  *  proveedor ya esté habilitado en Supabase (si no, el botón llevaría a un error). */
-export function BotonGoogle({ texto = "Continuar con Google" }: { texto?: string }) {
+export async function BotonGoogle({ texto }: { texto?: string }) {
+  const tr = await getT();
   if (process.env.NEXT_PUBLIC_GOOGLE_AUTH !== "true") return null;
   return (
     <>
       <div className="my-4 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-line" /> o <span className="h-px flex-1 bg-line" />
+        <span className="h-px flex-1 bg-line" />{tr(" o ")}<span className="h-px flex-1 bg-line" />
       </div>
       <form action={entrarConGoogle}>
         <button type="submit"
@@ -19,7 +21,7 @@ export function BotonGoogle({ texto = "Continuar con Google" }: { texto?: string
             <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
             <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
           </svg>
-          {texto}
+          {texto ?? tr("Continuar con Google")}
         </button>
       </form>
     </>

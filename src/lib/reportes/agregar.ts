@@ -47,9 +47,9 @@ export function escalaDeEje(max: number): { techo: number; paso: number } {
 }
 
 /** Cifra compacta para ejes y etiquetas: $12.3 mil, $1.2 M. Entra en centavos. */
-export function compacto(centavos: number): string {
+export function compacto(centavos: number, miles = " mil", millones = " M"): string {
   const v = centavos / 100, a = Math.abs(v), signo = v < 0 ? "−" : "";
-  if (a >= 1_000_000) return `${signo}$${(a / 1_000_000).toFixed(a >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")} M`;
-  if (a >= 1_000) return `${signo}$${(a / 1_000).toFixed(a >= 10_000 ? 0 : 1).replace(/\.0$/, "")} mil`;
+  if (a >= 1_000_000) return `${signo}$${(a / 1_000_000).toFixed(a >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}${millones}`;
+  if (a >= 1_000) return `${signo}$${(a / 1_000).toFixed(a >= 10_000 ? 0 : 1).replace(/\.0$/, "")}${miles}`;
   return `${signo}$${Math.round(a)}`;
 }

@@ -10,12 +10,17 @@ import { Card, Insignia, PageHeader, Select, Tabla, Td, Th, Vacio } from "@/comp
 import { Formulario } from "@/components/formulario";
 import { SubnavFacturacion } from "@/components/facturacion/subnav";
 import { ligarRecibidasAccion } from "../actions";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Facturas recibidas · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Facturas recibidas")} · FleetNautic` };
+}
 export const maxDuration = 60;
 const DIAS_MAX = 180;
 
 export default async function RecibidasPage() {
+  const tr = await getT();
   const s = await requireModulo("facturacion", "facturacion:ver");
   const emitir = puede(s.rol, "facturacion:emitir");
   const hoy = hoyIso(s.zonaHoraria);
@@ -40,17 +45,17 @@ export default async function RecibidasPage() {
 
   return (
     <>
-      <PageHeader titulo="Facturación" sub="Facturas que te emiten tus proveedores" />
+      <PageHeader titulo={tr("Facturación")} sub={tr("Facturas que te emiten tus proveedores")} />
       <SubnavFacturacion activo="/facturacion/recibidas" />
-      {falla && <Card className="mb-6 border-amber-300 bg-amber-50 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{falla}</Card>}
+      {falla && <Card className="mb-6 border-amber-300 bg-amber-50 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">{tr(falla)}</Card>}
 
       <section className="mb-8">
-        <h2 className="mb-1 font-semibold">Gastos que requieren factura</h2>
-        <p className="mb-3 text-xs text-muted">Se propone la factura con el mismo importe (±$1), la misma moneda y fecha cercana; entre varias gana la del proveedor parecido. Revisa y aplica. Se marca «requiere factura» al registrar el gasto.</p>
-        {pendientes.length === 0 ? <Vacio>No tienes gastos pendientes de factura.</Vacio> : (
-          <Formulario accion={ligarRecibidasAccion} enviar="Ligar facturas elegidas">
+        <h2 className="mb-1 font-semibold">{tr("Gastos que requieren factura")}</h2>
+        <p className="mb-3 text-xs text-muted">{tr("Se propone la factura con el mismo importe (±$1), la misma moneda y fecha cercana; entre varias gana la del proveedor parecido. Revisa y aplica. Se marca «requiere factura» al registrar el gasto.")}</p>
+        {pendientes.length === 0 ? <Vacio>{tr("No tienes gastos pendientes de factura.")}</Vacio> : (
+          <Formulario accion={ligarRecibidasAccion} enviar={tr("Ligar facturas elegidas")}>
             <Tabla>
-              <thead><tr><Th>Gasto</Th><Th>Importe</Th><Th>Factura</Th></tr></thead>
+              <thead><tr><Th>{tr("Gasto")}</Th><Th>{tr("Importe")}</Th><Th>{tr("Factura")}</Th></tr></thead>
               <tbody>
                 {pendientes.map((g) => {
                   const x = sug.get(g.id)!;
@@ -59,13 +64,13 @@ export default async function RecibidasPage() {
                       <Td><span className="font-medium">{g.texto}</span><span className="block text-xs text-muted">{g.fecha}</span></Td>
                       <Td className="whitespace-nowrap font-medium">{dinero(g.montoCentavos, g.moneda)}</Td>
                       <Td>
-                        {x.opciones.length === 0 ? <span className="text-xs text-muted">{falla ? "—" : "Aún no hay una factura que coincida."}</span> : (
+                        {x.opciones.length === 0 ? <span className="text-xs text-muted">{falla ? "—" : tr("Aún no hay una factura que coincida.")}</span> : (
                           <>
                             <Select name={`g_${g.id}`} defaultValue={x.elegida ?? ""} disabled={!emitir}>
-                              <option value="">— decidir después —</option>
+                              <option value="">{tr("— decidir después —")}</option>
                               {x.opciones.map((o) => { const c = porId.get(o.cfdiId)!; return <option key={o.cfdiId} value={o.cfdiId}>{c.emitidoEn} · {c.nombreEmisor ?? c.rfcEmisor} · {dinero(c.totalCentavos, c.moneda)}</option>; })}
                             </Select>
-                            {x.elegida && !x.segura && <Insignia tono="ambar">Revisar: hay varias opciones</Insignia>}
+                            {x.elegida && !x.segura && <Insignia tono="ambar">{tr("Revisar: hay varias opciones")}</Insignia>}
                           </>
                         )}
                       </Td>
@@ -80,10 +85,10 @@ export default async function RecibidasPage() {
 
       {sinGasto.length > 0 && (
         <section>
-          <h2 className="mb-1 font-semibold">Facturas recibidas sin gasto ({sinGasto.length})</h2>
-          <p className="mb-3 text-xs text-muted">Te las emitieron y no corresponden a ningún gasto pendiente. Si es un gasto que no registraste, captúralo en Gastos y márcalo «requiere factura».</p>
+          <h2 className="mb-1 font-semibold">{tr("Facturas recibidas sin gasto (")}{sinGasto.length})</h2>
+          <p className="mb-3 text-xs text-muted">{tr("Te las emitieron y no corresponden a ningún gasto pendiente. Si es un gasto que no registraste, captúralo en Gastos y márcalo «requiere factura».")}</p>
           <Tabla>
-            <thead><tr><Th>Fecha</Th><Th>Emisor</Th><Th>RFC</Th><Th>Total</Th></tr></thead>
+            <thead><tr><Th>{tr("Fecha")}</Th><Th>{tr("Emisor")}</Th><Th>RFC</Th><Th>{tr("Total")}</Th></tr></thead>
             <tbody>{sinGasto.slice(0, 30).map((c) => <tr key={c.id}><Td className="whitespace-nowrap">{c.emitidoEn}</Td><Td>{c.nombreEmisor ?? "—"}</Td><Td className="font-mono text-xs">{c.rfcEmisor}</Td><Td className="whitespace-nowrap">{dinero(c.totalCentavos, c.moneda)}</Td></tr>)}</tbody>
           </Tabla>
         </section>

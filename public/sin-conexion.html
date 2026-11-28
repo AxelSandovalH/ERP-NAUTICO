@@ -19,5 +19,15 @@
     <p>FleetNautic necesita internet para mostrar tu información al día.</p>
     <button onclick="location.reload()">Reintentar</button>
   </main>
+  <script>
+    // Misma cookie de idioma que usa la app
+    if (/(?:^|; )idioma=en/.test(document.cookie)) {
+      document.documentElement.lang = "en";
+      document.title = "Offline · FleetNautic";
+      document.querySelector("h1").textContent = "You're offline";
+      document.querySelector("p").textContent = "FleetNautic needs an internet connection to show your latest information.";
+      document.querySelector("button").textContent = "Retry";
+    }
+  </script>
 </body>
 </html>

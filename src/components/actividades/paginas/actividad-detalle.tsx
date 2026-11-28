@@ -15,8 +15,10 @@ import { BotonAccion } from "@/components/boton-accion";
 import { FotoEmbarcacion } from "@/components/foto-embarcacion";
 import { CamposActividad } from "../form-actividad";
 import { alternarActividadAccion, confirmarFotoActividadAccion, guardarActividadAccion, prepararFotoActividadAccion, quitarFotoActividadAccion } from "@/app/(app)/actividades/actions";
+import { getT } from "@/lib/i18n/server";
 
 export async function ActividadDetalle({ m, id }: { m: ModuloActividad; id: string }) {
+  const tr = await getT();
   const cfg = CONFIG[m];
   const s = await requireModulo(m, permiso(m, "ver"));
   const hoy = hoyIso(s.zonaHoraria);
@@ -26,38 +28,38 @@ export async function ActividadDetalle({ m, id }: { m: ModuloActividad; id: stri
   }));
   if (!a) notFound();
   const editar = puede(s.rol, permiso(m, "escribir"));
-  const sub = [`${dinero(a.precioCentavos, s.moneda)} por persona`, `${a.duracionMin / 60} h`, `cupo ${a.cupo}`, m === "buceo" && a.nivelMinimo ? NIVELES_BUCEO[a.nivelMinimo] : null, m === "buceo" && a.profundidadMaxM ? `hasta ${a.profundidadMaxM} m` : null].filter(Boolean).join(" · ");
+  const sub = [tr("{0} por persona", { 0: dinero(a.precioCentavos, s.moneda) }), `${a.duracionMin / 60} h`, tr("cupo {0}", { 0: a.cupo }), m === "buceo" && a.nivelMinimo ? tr(NIVELES_BUCEO[a.nivelMinimo]) : null, m === "buceo" && a.profundidadMaxM ? tr("hasta {0} m", { 0: a.profundidadMaxM }) : null].filter(Boolean).join(" · ");
   return (
     <>
       <PageHeader titulo={a.nombre} sub={sub}
-        acciones={editar && <><BotonLink variante="suave" href={cfg.base}>← {cfg.titulo}</BotonLink><BotonLink href={`${cfg.base}/salidas/nueva?actividad=${a.id}`}>Programar salida</BotonLink></>} />
+        acciones={editar && <><BotonLink variante="suave" href={cfg.base}>← {tr(cfg.titulo)}</BotonLink><BotonLink href={`${cfg.base}/salidas/nueva?actividad=${a.id}`}>{tr("Programar salida")}</BotonLink></>} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-4 font-semibold">Foto</h2>
+          <h2 className="mb-4 font-semibold">{tr("Foto")}</h2>
           <FotoEmbarcacion embarcacionId={a.id} url={urlFoto(a.fotoRuta)} puedeEditar={editar}
             acciones={{ preparar: prepararFotoActividadAccion.bind(null, m), confirmar: confirmarFotoActividadAccion.bind(null, m), quitar: quitarFotoActividadAccion.bind(null, m) }} />
-          <h2 className="mb-4 mt-6 font-semibold">Datos</h2>
+          <h2 className="mb-4 mt-6 font-semibold">{tr("Datos")}</h2>
           {editar ? (
             <>
               <Formulario accion={guardarActividadAccion.bind(null, m, a.id)}><CamposActividad v={a} buceo={m === "buceo"} /></Formulario>
               <div className="mt-4 flex items-center gap-3 border-t border-line pt-4 text-sm">
-                {a.activa ? <Insignia tono="verde">Activa</Insignia> : <Insignia>Inactiva</Insignia>}
-                <BotonAccion etiqueta={a.activa ? "Desactivar" : "Activar"} accion={alternarActividadAccion.bind(null, m, a.id, !a.activa)} confirmar={a.activa ? "Una actividad inactiva no permite programar salidas nuevas. ¿Desactivar?" : undefined} />
+                {a.activa ? <Insignia tono="verde">{tr("Activa")}</Insignia> : <Insignia>{tr("Inactiva")}</Insignia>}
+                <BotonAccion etiqueta={a.activa ? tr("Desactivar") : tr("Activar")} accion={alternarActividadAccion.bind(null, m, a.id, !a.activa)} confirmar={a.activa ? tr("Una actividad inactiva no permite programar salidas nuevas. ¿Desactivar?") : undefined} />
               </div>
             </>
-          ) : <p className="text-sm text-muted">Solo lectura para tu rol.</p>}
+          ) : <p className="text-sm text-muted">{tr("Solo lectura para tu rol.")}</p>}
         </Card>
         <Card>
-          <h2 className="mb-4 font-semibold">Próximas salidas</h2>
-          {a.salidas.length === 0 ? <Vacio>Sin salidas programadas.</Vacio> : (
+          <h2 className="mb-4 font-semibold">{tr("Próximas salidas")}</h2>
+          {a.salidas.length === 0 ? <Vacio>{tr("Sin salidas programadas.")}</Vacio> : (
             <Tabla>
-              <thead><tr><Th>Fecha</Th><Th>Hora</Th><Th>Lugares libres</Th><Th>Embarcación</Th></tr></thead>
+              <thead><tr><Th>{tr("Fecha")}</Th><Th>{tr("Hora")}</Th><Th>{tr("Lugares libres")}</Th><Th>{tr("Embarcación")}</Th></tr></thead>
               <tbody>
                 {a.salidas.map((x) => (
                   <tr key={x.id} className="hover:bg-brand-soft/50">
                     <Td className="whitespace-nowrap"><Link href={`${cfg.base}/salidas/${x.id}`} className="font-medium text-brand">{aIso(x.fecha)}</Link></Td>
                     <Td>{minutosAHora(x.inicioMin)}</Td>
-                    <Td>{lugaresLibres(x.cupo, x.reservas)} de {x.cupo}</Td>
+                    <Td>{lugaresLibres(x.cupo, x.reservas)}{tr(" de ")}{x.cupo}</Td>
                     <Td className="text-xs">{x.embarcacion?.nombre ?? "—"}</Td>
                   </tr>
                 ))}
@@ -65,7 +67,7 @@ export async function ActividadDetalle({ m, id }: { m: ModuloActividad; id: stri
             </Tabla>
           )}
           {a.descripcion && <p className="mt-4 whitespace-pre-line text-sm text-muted">{a.descripcion}</p>}
-          {a.puntoEncuentro && <p className="mt-2 text-sm"><span className="text-muted">Punto de encuentro:</span> {a.puntoEncuentro}</p>}
+          {a.puntoEncuentro && <p className="mt-2 text-sm"><span className="text-muted">{tr("Punto de encuentro:")}</span> {a.puntoEncuentro}</p>}
         </Card>
       </div>
     </>

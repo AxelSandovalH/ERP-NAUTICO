@@ -1,15 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { compacto, escalaDeEje } from "@/lib/reportes/agregar";
+import { useT } from "@/lib/i18n/client";
 
 type Serie = { nombre: string; valores: number[]; variable: string };
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ANCHO_INICIAL = 720, H = 280, M = { l: 52, r: 8, t: 14, b: 30 };
 
 /** Columnas por mes (una o varias series). Marcas finas con la punta redondeada, rejilla de líneas finas y tooltip por mes
  *  al pasar el cursor o enfocar con el teclado. La tabla es la vista equivalente de los mismos datos. */
 export function GraficaMensual({ meses, series, moneda, titulo }: { meses: string[]; series: Serie[]; moneda: string; titulo: string }) {
+  const tr = useT();
   const [activo, setActivo] = useState<number | null>(null);
   // El dibujo se arma al ancho real de la tarjeta (1 px del dibujo = 1 px de pantalla): así el texto de los ejes no se encoge en el celular
   const caja = useRef<HTMLElement>(null);
@@ -28,7 +31,7 @@ export function GraficaMensual({ meses, series, moneda, titulo }: { meses: strin
   const n = meses.length, k = series.length;
   // El año solo se muestra cuando el periodo cruza de un año a otro
   const variosAnios = new Set(meses.map((m) => m.slice(0, 4))).size > 1;
-  const corto = (mes: string) => `${MESES[Number(mes.slice(5)) - 1]}${variosAnios ? ` ${mes.slice(2, 4)}` : ""}`;
+  const corto = (mes: string) => `${(tr.idioma === "en" ? MONTHS : MESES)[Number(mes.slice(5)) - 1]}${variosAnios ? ` ${mes.slice(2, 4)}` : ""}`;
   const { techo, paso } = escalaDeEje(Math.max(...series.flatMap((s) => s.valores), 0));
   const pw = W - M.l - M.r, ph = H - M.t - M.b, banda = pw / n;
   const grosor = Math.max(6, Math.min(24, (banda - 14) / k - 2));
@@ -50,13 +53,13 @@ export function GraficaMensual({ meses, series, moneda, titulo }: { meses: strin
             {series.map((s) => <li key={s.nombre} className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: `var(${s.variable})` }} />{s.nombre}</li>)}
           </ul>
         ) : <span />}
-        <button type="button" onClick={() => setTabla((t) => !t)} className="rounded-lg border border-line px-2.5 py-1 text-xs hover:bg-brand-soft">{tabla ? "Ver gráfica" : "Ver tabla"}</button>
+        <button type="button" onClick={() => setTabla((t) => !t)} className="rounded-lg border border-line px-2.5 py-1 text-xs hover:bg-brand-soft">{tabla ? tr("Ver gráfica") : tr("Ver tabla")}</button>
       </div>
 
       {tabla ? (
         <div className="overflow-x-auto rounded-xl border border-line">
           <table className="w-full text-left text-sm">
-            <thead><tr><th className="border-b border-line px-4 py-2 text-xs font-semibold uppercase text-muted">Mes</th>{series.map((s) => <th key={s.nombre} className="border-b border-line px-4 py-2 text-right text-xs font-semibold uppercase text-muted">{s.nombre}</th>)}</tr></thead>
+            <thead><tr><th className="border-b border-line px-4 py-2 text-xs font-semibold uppercase text-muted">{tr("Mes")}</th>{series.map((s) => <th key={s.nombre} className="border-b border-line px-4 py-2 text-right text-xs font-semibold uppercase text-muted">{s.nombre}</th>)}</tr></thead>
             <tbody>{meses.map((m, i) => <tr key={m}><td className="px-4 py-2">{corto(m)}</td>{series.map((s) => <td key={s.nombre} className="px-4 py-2 text-right tabular-nums">{dinero(s.valores[i])}</td>)}</tr>)}</tbody>
           </table>
         </div>
@@ -66,7 +69,7 @@ export function GraficaMensual({ meses, series, moneda, titulo }: { meses: strin
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} />
-                <text x={M.l - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--muted)">{compacto(t)}</text>
+                <text x={M.l - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--muted)">{tr.idioma === "en" ? compacto(t, "K", "M") : compacto(t)}</text>
               </g>
             ))}
             {meses.map((m, i) => {

@@ -68,11 +68,11 @@ export function ventanasLibres(ocupados: Ocupado[], p: Parametros): Ventana[] {
 }
 
 /** "Mañana — 9:00 a.m. a 12:00 p.m." / "Todo el día — 9:00 a.m. a 8:00 p.m." */
-export function describirVentana(v: Ventana): string {
-  const nombre = v.grupos.length === 3 ? "Todo el día"
-    : v.grupos.length === 0 ? "Disponible"
-    : v.grupos.map((g) => ETIQUETA_GRUPO[g]).join(" y ");
-  return `${nombre} — ${minAHora(v.ini)} a ${minAHora(v.fin)}`;
+export function describirVentana(v: Ventana, t: (texto: string) => string = (x) => x): string {
+  const nombre = v.grupos.length === 3 ? t("Todo el día")
+    : v.grupos.length === 0 ? t("Disponible")
+    : v.grupos.map((g) => t(ETIQUETA_GRUPO[g])).join(t(" y "));
+  return `${nombre} — ${minAHora(v.ini)}${t(" a ")}${minAHora(v.fin)}`;
 }
 
 export function emojiVentana(v: Ventana): string {

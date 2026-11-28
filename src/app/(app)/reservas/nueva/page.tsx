@@ -3,10 +3,15 @@ import { withTenant } from "@/lib/db/tenant";
 import { esIso, hoyIso } from "@/lib/fechas";
 import { Card, PageHeader, Vacio } from "@/components/ui";
 import { FormReserva } from "@/components/form-reserva";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Nueva reserva · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Nueva reserva")} · FleetNautic` };
+}
 
 export default async function NuevaReservaPage({ searchParams }: { searchParams: Promise<{ fecha?: string; embarcacionId?: string; inicio?: string; clienteId?: string }> }) {
+  const tr = await getT();
   const sp = await searchParams;
   const s = await requireModulo("reservas", "reservas:escribir");
   const conComisiones = s.modulos.includes("comisiones");
@@ -22,8 +27,8 @@ export default async function NuevaReservaPage({ searchParams }: { searchParams:
   }));
   return (
     <>
-      <PageHeader titulo="Nueva reserva" />
-      {embarcaciones.length === 0 ? <Vacio>Necesitas al menos una embarcación activa en Flota.</Vacio> : (
+      <PageHeader titulo={tr("Nueva reserva")} />
+      {embarcaciones.length === 0 ? <Vacio>{tr("Necesitas al menos una embarcación activa en Flota.")}</Vacio> : (
         <Card className="max-w-3xl">
           <FormReserva
             embarcaciones={embarcaciones.map((e) => ({

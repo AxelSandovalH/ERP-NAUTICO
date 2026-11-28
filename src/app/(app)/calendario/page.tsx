@@ -4,8 +4,12 @@ import { puede } from "@/modules/permisos";
 import { esIso, hoyIso, mesDe, sumarDias, sumarMeses } from "@/lib/fechas";
 import { fetchEventos } from "@/lib/calendario/eventos";
 import { CalendarioOperativo } from "@/components/calendario/calendario-operativo";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Calendario operativo · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Calendario operativo")} · FleetNautic` };
+}
 
 export default async function CalendarioPage({ searchParams }: { searchParams: Promise<{ vista?: string; fecha?: string }> }) {
   const sp = await searchParams;

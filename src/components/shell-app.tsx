@@ -9,6 +9,7 @@ import { LogoMarca } from "./logo";
 import { MenuCuenta } from "./menu-cuenta";
 import { PestanasSeccion } from "./pestanas-seccion";
 import type { SeccionNav } from "@/modules/registry";
+import { useT } from "@/lib/i18n/client";
 
 const ICONOS: Record<string, LucideIcon> = {
   flota: Ship,
@@ -44,6 +45,7 @@ const SOBRE_NAVY = { "--logo-bote": "#ffffff" } as CSSProperties;
 /** Marco de la app. En pantallas grandes la barra de módulos es un riel de íconos (80 px) que se despliega al pasar el cursor
  *  (o al navegar con el teclado) por encima del contenido, sin moverlo. En el celular es una barra con un botón de menú. */
 export function ShellApp({ grupos, tenantNombre, usuarioNombre, usuarioFoto, puedeConfigurar, salir, children }: Props) {
+  const tr = useT();
   const pathname = usePathname();
   const compacto = pathname.startsWith("/calendario");
   // La lista de la flota aprovecha todo el ancho: las tarjetas con foto crecen para llenarlo
@@ -62,28 +64,28 @@ export function ShellApp({ grupos, tenantNombre, usuarioNombre, usuarioFoto, pue
         <div className="flex items-center justify-between px-4 py-3 md:block md:px-0 md:py-6">
           <div className="md:flex md:flex-col md:items-center md:group-hover/rail:px-5 md:group-focus-within/rail:px-5">
             {/* El logo, sin texto: pequeño en el riel y mucho más grande al desplegarse */}
-            <LogoMarca className="h-auto w-20 md:w-16 md:transition-[width] md:duration-200 md:group-hover/rail:w-44 md:group-focus-within/rail:w-44" titulo="FleetNautic" />
+            <LogoMarca className="h-auto w-20 md:w-16 md:transition-[width] md:duration-200 md:group-hover/rail:w-44 md:group-focus-within/rail:w-44" titulo={tr("FleetNautic")} />
             <p className={`mt-1 hidden max-w-full truncate text-xs text-rail-texto/70 md:block md:h-4 ${etiqueta}`}>{tenantNombre}</p>
           </div>
           <button
-            type="button" aria-expanded={abierto} aria-controls="menu-principal" aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
+            type="button" aria-expanded={abierto} aria-controls="menu-principal" aria-label={abierto ? tr("Cerrar menú") : tr("Abrir menú")}
             onClick={() => setAbiertoEn(abierto ? null : pathname)}
             className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white hover:bg-white/10 md:hidden"
           >
             {abierto ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
-        <nav id="menu-principal" aria-label="Módulos" className={`${abierto ? "flex" : "hidden"} flex-col px-2 pb-2 md:flex md:flex-1 md:overflow-y-auto md:overflow-x-hidden md:px-3 md:pb-4`}>
+        <nav id="menu-principal" aria-label={tr("Módulos")} className={`${abierto ? "flex" : "hidden"} flex-col px-2 pb-2 md:flex md:flex-1 md:overflow-y-auto md:overflow-x-hidden md:px-3 md:pb-4`}>
           {grupos.map((grupo, gi) => (
             <div key={gi} style={{ flexGrow: grupo.length }} className={`flex flex-col gap-1 md:justify-evenly ${gi > 0 ? "mt-2 border-t border-white/10 pt-2 md:mt-3 md:pt-3" : ""}`}>
               {grupo.map((sec) => {
                 const Icono = ICONOS[sec.id] ?? ClipboardList;
                 const activo = sec.rutas.some((r) => pathname === r || pathname.startsWith(`${r}/`));
                 return (
-                  <Link key={sec.id} href={sec.href} title={sec.etiqueta} aria-label={sec.etiqueta} aria-current={activo ? "page" : undefined}
+                  <Link key={sec.id} href={sec.href} title={tr(sec.etiqueta)} aria-label={tr(sec.etiqueta)} aria-current={activo ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium md:py-2 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-pato md:px-[18px] ${activo ? "bg-white/10 text-white" : ""}`}>
                     <Icono className={`h-5 w-5 shrink-0 ${activo ? "text-pato" : ""}`} />
-                    <span className={etiqueta}>{sec.etiqueta}</span>
+                    <span className={etiqueta}>{tr(sec.etiqueta)}</span>
                   </Link>
                 );
               })}

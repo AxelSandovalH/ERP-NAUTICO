@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { MAX_CARACTERES, MAX_PREGUNTAS, type Mensaje } from "@/lib/chat/reglas";
 import { responder, type Guiada } from "@/lib/chat/guiadas";
 import { CONTACTO } from "./contacto";
+import { useT } from "@/lib/i18n/client";
 
 const SALUDO = "Hola, soy el asistente de FleetNautic. Puedo contarte qué hace el sistema y sus planes. ¿Qué operas: charters, tours o renta de embarcaciones?";
 const SUGERENCIAS = ["¿Cuánto cuesta?", "¿Qué incluye cada plan?", "Quiero una demostración"];
@@ -27,6 +28,7 @@ const IconoWa = ({ className }: { className: string }) => (
 /** Botón flotante estilo WhatsApp que abre el chat con el asistente; siempre ofrece seguir en el WhatsApp.
  *  Usa la línea de diseño de QuickTurno (panel oscuro y violeta). */
 export function Chat({ ia, guiadas }: { ia: boolean; guiadas: Guiada[] }) {
+  const tr = useT();
   const [abierto, setAbierto] = useState(false);
   // Se lee al montar; no afecta lo que pinta el servidor porque el panel empieza cerrado
   const [mensajes, setMensajes] = useState<Mensaje[]>(() => (typeof window === "undefined" ? [{ role: "assistant", content: SALUDO }] : recordar()));
@@ -80,11 +82,11 @@ export function Chat({ ia, guiadas }: { ia: boolean; guiadas: Guiada[] }) {
         return;
       }
       const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: siguientes }) });
-      if (r.status === 429) { setAviso("El asistente llegó a su límite por hoy. Escríbenos por WhatsApp."); return; }
+      if (r.status === 429) { setAviso(tr("El asistente llegó a su límite por hoy. Escríbenos por WhatsApp.")); return; }
       if (!r.ok) throw new Error("chat");
       const { reply } = (await r.json()) as { reply: string };
       setMensajes([...siguientes, { role: "assistant", content: reply }]);
-    } catch { setAviso("No pude responder ahora. Escríbenos por WhatsApp."); }
+    } catch { setAviso(tr("No pude responder ahora. Escríbenos por WhatsApp.")); }
     finally { setOcupado(false); }
   }
 
@@ -92,48 +94,48 @@ export function Chat({ ia, guiadas }: { ia: boolean; guiadas: Guiada[] }) {
   return (
     <div className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex flex-col items-end gap-3 transition-all duration-200 ${!abierto && enPie ? "pointer-events-none translate-y-3 opacity-0" : ""}`}>
       {abierto && (
-        <div role="dialog" aria-label="Asistente de FleetNautic" className="flex max-h-[min(600px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-white/[0.16] bg-[#0c0c0c] text-left text-[#f2f2f2] shadow-[0_18px_50px_rgba(0,0,0,0.6)]">
+        <div role="dialog" aria-label={tr("Asistente de FleetNautic")} className="flex max-h-[min(600px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-white/[0.16] bg-[#0c0c0c] text-left text-[#f2f2f2] shadow-[0_18px_50px_rgba(0,0,0,0.6)]">
           <div className="flex items-center gap-3 border-b border-white/10 bg-[#111] py-3.5 pl-4 pr-2">
             <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7c3aed]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/icons/qt-logo.svg" alt="" width={18} height={22} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold">Asistente de FleetNautic</p>
-              <p className="text-xs text-[#8e8e8e]">Con tecnología de <a href="https://quickturno.app" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#c4b5fd] hover:underline">QuickTurno</a></p>
+              <p className="text-sm font-bold">{tr("Asistente de FleetNautic")}</p>
+              <p className="text-xs text-[#8e8e8e]">{tr("Con tecnología de ")}<a href="https://quickturno.app" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#c4b5fd] hover:underline">{tr("QuickTurno")}</a></p>
             </div>
-            <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar chat" className="flex h-9 w-9 cursor-pointer items-center justify-center text-[#8e8e8e] hover:text-white"><X className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setAbierto(false)} aria-label={tr("Cerrar chat")} className="flex h-9 w-9 cursor-pointer items-center justify-center text-[#8e8e8e] hover:text-white"><X className="h-5 w-5" /></button>
           </div>
           <div ref={caja} aria-live="polite" className="flex min-h-[180px] flex-1 flex-col gap-2.5 overflow-y-auto p-4">
-            {mensajes.map((m, i) => <div key={i} className={`${burbuja} ${m.role === "user" ? "self-end rounded-br-sm bg-[#5b21b6] text-[#f5f3ff]" : "self-start rounded-bl-sm bg-[#161616]"}`}>{m.content}</div>)}
-            {ocupado && <div aria-label="Escribiendo" className={`${burbuja} flex gap-1 self-start bg-[#161616] py-4`}>{[0, 150, 300].map((d) => <i key={d} style={{ animationDelay: `${d}ms` }} className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#c4b5fd] motion-reduce:animate-none" />)}</div>}
+            {mensajes.map((m, i) => <div key={i} className={`${burbuja} ${m.role === "user" ? "self-end rounded-br-sm bg-[#5b21b6] text-[#f5f3ff]" : "self-start rounded-bl-sm bg-[#161616]"}`}>{m.role === "user" ? m.content : tr(m.content).replace("Gestión", tr("Gestión"))}</div>)}
+            {ocupado && <div aria-label={tr("Escribiendo")} className={`${burbuja} flex gap-1 self-start bg-[#161616] py-4`}>{[0, 150, 300].map((d) => <i key={d} style={{ animationDelay: `${d}ms` }} className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#c4b5fd] motion-reduce:animate-none" />)}</div>}
           </div>
           {(!ia || mensajes.length === 1) && !ocupado && (
             <div className={`flex shrink-0 gap-2 px-4 pb-3 ${mensajes.length === 1 ? "flex-wrap" : "overflow-x-auto"}`}>
-              {SUGERENCIAS.map((s) => <button key={s} type="button" onClick={() => enviar(s)} className="shrink-0 cursor-pointer rounded-full border border-white/[0.16] px-3.5 py-2 text-[13px] text-[#8e8e8e] hover:border-[#7c3aed] hover:text-[#ddd6fe]">{s}</button>)}
+              {SUGERENCIAS.map((s) => <button key={s} type="button" onClick={() => enviar(tr(s))} className="shrink-0 cursor-pointer rounded-full border border-white/[0.16] px-3.5 py-2 text-[13px] text-[#8e8e8e] hover:border-[#7c3aed] hover:text-[#ddd6fe]">{tr(s)}</button>)}
             </div>
           )}
-          {(aviso || terminado) && <p role="status" className="px-4 py-1.5 text-[13px] text-[#8e8e8e]">{aviso || "Hasta aquí llega el asistente. Sigamos la conversación por WhatsApp."}</p>}
+          {(aviso || terminado) && <p role="status" className="px-4 py-1.5 text-[13px] text-[#8e8e8e]">{aviso || tr("Hasta aquí llega el asistente. Sigamos la conversación por WhatsApp.")}</p>}
           {!terminado && (
             <form onSubmit={(e) => { e.preventDefault(); enviar(texto); }} className="flex gap-2 border-t border-white/10 p-3">
-              <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe tu mensaje..." aria-label="Escribe tu mensaje" maxLength={MAX_CARACTERES} disabled={ocupado} autoComplete="off"
+              <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={tr("Escribe tu mensaje...")} aria-label={tr("Escribe tu mensaje")} maxLength={MAX_CARACTERES} disabled={ocupado} autoComplete="off"
                 className="min-w-0 flex-1 rounded-[10px] border border-white/10 bg-[#070707] px-3.5 py-3 text-base outline-none placeholder:text-[#565656] focus:border-[#7c3aed]" />
-              <button type="submit" disabled={ocupado || !texto.trim()} className="cursor-pointer rounded-[10px] bg-[#7c3aed] px-4 text-sm font-semibold text-white disabled:cursor-default disabled:opacity-45">Enviar</button>
+              <button type="submit" disabled={ocupado || !texto.trim()} className="cursor-pointer rounded-[10px] bg-[#7c3aed] px-4 text-sm font-semibold text-white disabled:cursor-default disabled:opacity-45">{tr("Enviar")}</button>
             </form>
           )}
           <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] px-3 py-2.5">
-            <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#25d366] px-3.5 py-2 text-[13px] font-bold text-[#052e16]"><IconoWa className="h-4 w-4" />Continuar en WhatsApp</a>
-            {ia && !terminado && usadas > 0 && <small className="text-[11px] text-[#8e8e8e]">{MAX_PREGUNTAS - usadas === 1 ? "1 mensaje restante" : `${MAX_PREGUNTAS - usadas} mensajes restantes`}</small>}
+            <a href={CONTACTO.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#25d366] px-3.5 py-2 text-[13px] font-bold text-[#052e16]"><IconoWa className="h-4 w-4" />{tr("Continuar en WhatsApp")}</a>
+            {ia && !terminado && usadas > 0 && <small className="text-[11px] text-[#8e8e8e]">{MAX_PREGUNTAS - usadas === 1 ? tr("1 mensaje restante") : tr("{0} mensajes restantes", { 0: MAX_PREGUNTAS - usadas })}</small>}
           </div>
         </div>
       )}
       {!abierto && globo && (
         <div role="status" className="relative max-w-[250px] rounded-2xl rounded-br-sm bg-[#f2f2f2] py-3.5 pl-4 pr-9 text-[#0a0a0a] shadow-[0_8px_28px_rgba(0,0,0,0.4)]">
-          <button type="button" onClick={ocultarGlobo} aria-label="Cerrar aviso" className="absolute right-1 top-1 flex h-7 w-7 cursor-pointer items-center justify-center text-[#777]"><X className="h-3.5 w-3.5" /></button>
-          <button type="button" onClick={() => { ocultarGlobo(); setAbierto(true); }} className="cursor-pointer text-left text-sm font-semibold leading-snug">¿Dudas sobre FleetNautic? Pregúntale al asistente</button>
+          <button type="button" onClick={ocultarGlobo} aria-label={tr("Cerrar aviso")} className="absolute right-1 top-1 flex h-7 w-7 cursor-pointer items-center justify-center text-[#777]"><X className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={() => { ocultarGlobo(); setAbierto(true); }} className="cursor-pointer text-left text-sm font-semibold leading-snug">{tr("¿Dudas sobre FleetNautic? Pregúntale al asistente")}</button>
         </div>
       )}
-      <button type="button" onClick={() => { ocultarGlobo(); setAbierto(!abierto); }} aria-label={abierto ? "Cerrar chat" : "Abrir chat"} aria-expanded={abierto}
+      <button type="button" onClick={() => { ocultarGlobo(); setAbierto(!abierto); }} aria-label={abierto ? tr("Cerrar chat") : tr("Abrir chat")} aria-expanded={abierto}
         className={`relative flex h-[58px] w-[58px] cursor-pointer items-center justify-center rounded-full text-white shadow-[0_6px_22px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 ${abierto ? "bg-[#1c1c1e]" : "animate-[saludo-chat_4s_ease-in-out_infinite] bg-[#25d366] motion-reduce:animate-none"}`}>
         {!abierto && [0, 1].map((i) => <span key={i} aria-hidden style={{ animationDelay: `${i}s` }} className="pointer-events-none absolute inset-0 animate-[pulso-chat_2s_ease-out_infinite_backwards] rounded-full border-[3px] border-[#25d366] motion-reduce:hidden" />)}
         {abierto ? <X className="h-7 w-7" /> : <IconoWa className="h-[30px] w-[30px]" />}

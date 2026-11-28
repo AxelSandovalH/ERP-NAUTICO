@@ -1,5 +1,6 @@
 import { BarChart3, Banknote, Boxes, Bus, CalendarClock, CalendarDays, Compass, FileSpreadsheet, FileText, Fish, Landmark, Percent, Ship, UsersRound, Wallet, Waves, type LucideIcon } from "lucide-react";
 import { Aparece } from "./aparece";
+import { getT } from "@/lib/i18n/server";
 
 type Modulo = { icono: LucideIcon; titulo: string; texto: string };
 
@@ -43,7 +44,8 @@ const GRUPOS: { titulo: string; foto: string; alt: string; modulos: Modulo[] }[]
 ];
 
 /** Los módulos, agrupados por área: una foto grande por grupo y su lista al lado, alternando. */
-export function Modulos({ serif }: { serif: string }) {
+export async function Modulos({ serif }: { serif: string }) {
+  const tr = await getT();
   return (
     <div className="mt-16 space-y-24 md:mt-24 md:space-y-36">
       {GRUPOS.map((g, i) => (
@@ -51,19 +53,19 @@ export function Modulos({ serif }: { serif: string }) {
           <article className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
             <figure className={i % 2 ? "lg:order-2" : ""}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={g.foto} alt={g.alt} loading="lazy" width={1200} height={900} className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
+              <img src={g.foto} alt={tr(g.alt)} loading="lazy" width={1200} height={900} className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
               {/* Las fotos son de un sistema hecho a la medida, no de pantallas de FleetNautic: se dice tal cual */}
-              <figcaption className="mt-3 text-xs text-muted">Sistema a la medida que desarrollamos, en operación en Los Cabos.</figcaption>
+              <figcaption className="mt-3 text-xs text-muted">{tr("Sistema a la medida que desarrollamos, en operación en Los Cabos.")}</figcaption>
             </figure>
             <div>
-              <h3 className={`${serif} text-4xl italic text-brand md:text-5xl`}>{g.titulo}</h3>
+              <h3 className={`${serif} text-4xl italic text-brand md:text-5xl`}>{tr(g.titulo)}</h3>
               <ul className={`mt-10 grid gap-9 ${g.modulos.length > 4 ? "sm:grid-cols-2 sm:gap-x-8" : ""}`}>
                 {g.modulos.map(({ icono: Icono, titulo, texto }) => (
                   <li key={titulo} className="flex gap-4">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"><Icono className="h-5 w-5" strokeWidth={1.5} /></span>
                     <div>
-                      <h4 className="font-semibold">{titulo}</h4>
-                      <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">{texto}</p>
+                      <h4 className="font-semibold">{tr(titulo)}</h4>
+                      <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">{tr(texto)}</p>
                     </div>
                   </li>
                 ))}

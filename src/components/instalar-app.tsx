@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 
 type Invitacion = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -33,6 +34,7 @@ const entorno = () => {
 
 /** Opción «Instalar app» del menú de la cuenta. No aparece si ya se está usando instalada. */
 export function InstalarApp({ className }: { className: string }) {
+  const tr = useT();
   const donde = useSyncExternalStore(suscribir, entorno, () => "instalada" as const);
   const [ayuda, setAyuda] = useState(false);
   if (donde === "instalada") return null;
@@ -46,10 +48,10 @@ export function InstalarApp({ className }: { className: string }) {
   }
   return (
     <>
-      <button type="button" role="menuitem" onClick={instalar} className={className}><Download className="h-4 w-4 text-muted" />Instalar app</button>
+      <button type="button" role="menuitem" onClick={instalar} className={className}><Download className="h-4 w-4 text-muted" />{tr("Instalar app")}</button>
       {ayuda && (
         <p role="status" className="px-3 pb-2 text-xs text-muted">
-          {donde === "ios" ? "En Safari toca el botón Compartir y elige «Agregar a pantalla de inicio»." : "Abre el menú de tu navegador y elige «Instalar» o «Agregar a pantalla de inicio»."}
+          {donde === "ios" ? tr("En Safari toca el botón Compartir y elige «Agregar a pantalla de inicio».") : tr("Abre el menú de tu navegador y elige «Instalar» o «Agregar a pantalla de inicio».")}
         </p>
       )}
     </>

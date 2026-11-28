@@ -1,3 +1,4 @@
+import type { Idioma } from "@/lib/i18n/traducir";
 /** Fechas de negocio como "YYYY-MM-DD" (sin zona horaria). Las columnas @db.Date
  *  se leen/escriben a medianoche UTC para que el día nunca se corra. */
 
@@ -55,14 +56,17 @@ export function offsetInicioMes(mes: string): number {
 }
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-export function nombreMes(mes: string): string {
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+export function nombreMes(mes: string, idioma: Idioma = "es"): string {
   const [y, m] = mes.split("-").map(Number);
+  if (idioma === "en") return `${MONTHS[m - 1]} ${y}`;
   return `${MESES[m - 1]} ${y}`;
 }
 
 const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-export function fechaLarga(iso: string): string {
+export function fechaLarga(iso: string, idioma: Idioma = "es"): string {
   const d = aDate(iso);
+  if (idioma === "en") return new Intl.DateTimeFormat("en-US", { dateStyle: "full", timeZone: "UTC" }).format(d);
   return `${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 }
 
@@ -76,6 +80,15 @@ export function pesosACentavos(valor: string): number | null {
 }
 
 /** Hora de un instante en la zona del negocio: "9:05 a. m." */
-export function horaLocal(instante: Date, zona = "America/Mazatlan"): string {
-  return new Intl.DateTimeFormat("es-MX", { timeZone: zona, hour: "numeric", minute: "2-digit", hour12: true }).format(instante);
+export function horaLocal(instante: Date, zona = "America/Mazatlan", idioma: Idioma = "es"): string {
+  return new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-MX", { timeZone: zona, hour: "numeric", minute: "2-digit", hour12: true }).format(instante);
+}
+
+/** Etiquetas de periodo ya armadas en español ("Semana 2 mar – 8 mar 2026", "1–15 de marzo 2026"), en el idioma pedido. */
+export function periodoEnIdioma(etiqueta: string, idioma: Idioma): string {
+  if (idioma === "es") return etiqueta;
+  const palabras: Record<string, string> = { semana: "Week", ene: "Jan", abr: "Apr", ago: "Aug", dic: "Dec" };
+  MESES.forEach((m, i) => { palabras[m] = MONTHS[i]; });
+  for (const m of ["feb", "mar", "may", "jun", "jul", "sep", "oct", "nov"]) palabras[m] = m[0].toUpperCase() + m.slice(1);
+  return etiqueta.replace(/ de (?=\p{L})/u, " ").replace(/\p{L}+/gu, (p) => palabras[p.toLowerCase()] ?? p);
 }
