@@ -9,8 +9,8 @@ export function enVeda(fecha: string, desde: number | null | undefined, hasta: n
   return desde <= hasta ? mes >= desde && mes <= hasta : mes >= desde || mes <= hasta;
 }
 
-export const textoVeda = (desde: number | null | undefined, hasta: number | null | undefined) =>
-  desde && hasta ? `${MESES[desde - 1]} a ${MESES[hasta - 1]}` : null;
+export const textoVeda = (desde: number | null | undefined, hasta: number | null | undefined, t: (texto: string) => string = (x) => x) =>
+  desde && hasta ? `${t(MESES[desde - 1])}${t(" a ")}${t(MESES[hasta - 1])}` : null;
 
 export type DatosEspecie = { nombre: string; vedaDesdeMes?: number | null; vedaHastaMes?: number | null; tallaMinimaCm?: number | null };
 

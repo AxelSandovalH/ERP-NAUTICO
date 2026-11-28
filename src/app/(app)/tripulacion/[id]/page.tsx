@@ -10,8 +10,10 @@ import { Card, PageHeader, Tabla, Td, Th, Vacio } from "@/components/ui";
 import { Formulario } from "@/components/formulario";
 import { CamposTripulante } from "@/components/form-tripulante";
 import { guardarTripulante } from "../actions";
+import { getT } from "@/lib/i18n/server";
 
 export default async function TripulantePage({ params }: { params: Promise<{ id: string }> }) {
+  const tr = await getT();
   const { id } = await params;
   const s = await requireModulo("tripulacion");
   const { t, flota } = await withTenant(s.tenantId, async (tx) => ({
@@ -32,28 +34,28 @@ export default async function TripulantePage({ params }: { params: Promise<{ id:
   const proximas = [...t.asignaciones].sort((a, b) => a.reserva.fecha.getTime() - b.reserva.fecha.getTime() || a.reserva.inicioMin - b.reserva.inicioMin);
   return (
     <>
-      <PageHeader titulo={`${t.nombre} ${t.apellido}`} sub={ROLES_TRIPULANTE[t.rol]} />
+      <PageHeader titulo={`${t.nombre} ${t.apellido}`} sub={tr(ROLES_TRIPULANTE[t.rol])} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-4 font-semibold">Datos</h2>
+          <h2 className="mb-4 font-semibold">{tr("Datos")}</h2>
           {editar ? (
             <Formulario accion={guardarTripulante.bind(null, t.id)}>
               <CamposTripulante v={t} flota={flota} fijas={t.embarcaciones.map((e) => e.embarcacionId)} conActivo />
             </Formulario>
-          ) : <p className="text-sm text-muted">Solo lectura para tu rol.</p>}
+          ) : <p className="text-sm text-muted">{tr("Solo lectura para tu rol.")}</p>}
         </Card>
         <Card>
-          <h2 className="mb-4 font-semibold">Próximas asignaciones</h2>
-          {proximas.length === 0 ? <Vacio>Sin asignaciones próximas.</Vacio> : (
+          <h2 className="mb-4 font-semibold">{tr("Próximas asignaciones")}</h2>
+          {proximas.length === 0 ? <Vacio>{tr("Sin asignaciones próximas.")}</Vacio> : (
             <Tabla>
-              <thead><tr><Th>Fecha</Th><Th>Horario</Th><Th>Embarcación</Th><Th>Rol</Th><Th>Llegada</Th></tr></thead>
+              <thead><tr><Th>{tr("Fecha")}</Th><Th>{tr("Horario")}</Th><Th>{tr("Embarcación")}</Th><Th>{tr("Rol")}</Th><Th>{tr("Llegada")}</Th></tr></thead>
               <tbody>
                 {proximas.map((a) => (
                   <tr key={a.reservaId}>
                     <Td><Link href={`/reservas/${a.reservaId}`} className="text-brand">{aIso(a.reserva.fecha)} #{a.reserva.folio}</Link></Td>
                     <Td>{hhmm(a.reserva.inicioMin)}–{hhmm(a.reserva.finMin)}</Td>
                     <Td>{a.reserva.embarcacion.nombre}</Td>
-                    <Td>{ROLES_TRIPULANTE[a.rol]}</Td>
+                    <Td>{tr(ROLES_TRIPULANTE[a.rol])}</Td>
                     <Td>{a.horaLlegada ?? "—"}</Td>
                   </tr>
                 ))}

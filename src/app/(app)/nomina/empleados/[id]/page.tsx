@@ -9,8 +9,10 @@ import { Card, Insignia, PageHeader, Tabla, Td, Th, Vacio } from "@/components/u
 import { Formulario } from "@/components/formulario";
 import { CamposEmpleado } from "@/components/form-empleado";
 import { guardarEmpleado } from "../../actions";
+import { getT } from "@/lib/i18n/server";
 
 export default async function EmpleadoPage({ params }: { params: Promise<{ id: string }> }) {
+  const tr = await getT();
   const { id } = await params;
   const s = await requireModulo("nomina", "nomina:administrar");
   const { e, otros, tripulantes, pagos } = await withTenant(s.tenantId, async (tx) => ({
@@ -24,11 +26,11 @@ export default async function EmpleadoPage({ params }: { params: Promise<{ id: s
   const uOcup = new Set(otros.map((o) => o.usuarioId)), tOcup = new Set(otros.map((o) => o.tripulanteId));
   return (
     <>
-      <Link href="/nomina/empleados" className="mb-3 inline-block text-sm text-muted hover:text-foreground">← Empleados</Link>
+      <Link href="/nomina/empleados" className="mb-3 inline-block text-sm text-muted hover:text-foreground">{tr("← Empleados")}</Link>
       <PageHeader titulo={`${e.nombre} ${e.apellido}`} sub={e.puesto ?? undefined} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-4 font-semibold">Datos</h2>
+          <h2 className="mb-4 font-semibold">{tr("Datos")}</h2>
           <Formulario accion={guardarEmpleado.bind(null, e.id)}>
             <CamposEmpleado v={e} moneda={s.moneda} conActivo
               usuarios={usuarios.filter((u) => !uOcup.has(u.id))}
@@ -36,16 +38,16 @@ export default async function EmpleadoPage({ params }: { params: Promise<{ id: s
           </Formulario>
         </Card>
         <Card>
-          <h2 className="mb-4 font-semibold">Últimos pagos</h2>
-          {pagos.length === 0 ? <Vacio>Sin pagos todavía.</Vacio> : (
+          <h2 className="mb-4 font-semibold">{tr("Últimos pagos")}</h2>
+          {pagos.length === 0 ? <Vacio>{tr("Sin pagos todavía.")}</Vacio> : (
             <Tabla>
-              <thead><tr><Th>Periodo</Th><Th>Neto</Th><Th>Estado</Th></tr></thead>
+              <thead><tr><Th>{tr("Periodo")}</Th><Th>{tr("Neto")}</Th><Th>{tr("Estado")}</Th></tr></thead>
               <tbody>
                 {pagos.map((p) => (
                   <tr key={p.id}>
                     <Td><Link href={`/nomina/pagos/${p.id}`} className="text-brand">{aIso(p.periodoInicio)} → {aIso(p.periodoFin)}</Link></Td>
                     <Td>{dinero(p.netoCentavos, s.moneda)}</Td>
-                    <Td><Insignia tono={p.estado === "PAGADO" ? "verde" : p.estado === "CANCELADO" ? "rojo" : "ambar"}>{ESTADOS_PAGO_NOMINA[p.estado]}</Insignia></Td>
+                    <Td><Insignia tono={p.estado === "PAGADO" ? "verde" : p.estado === "CANCELADO" ? "rojo" : "ambar"}>{tr(ESTADOS_PAGO_NOMINA[p.estado])}</Insignia></Td>
                   </tr>
                 ))}
               </tbody>

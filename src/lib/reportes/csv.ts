@@ -7,8 +7,8 @@ const celda = (v: string | number) => {
 const pesos = (c: number) => (c / 100).toFixed(2);
 
 /** Reporte completo en CSV (con BOM para Excel): resumen mensual, por categoría, por canal y por embarcación. */
-export function csvDeReporte(r: Reporte, empresa: string, moneda: string): string {
-  const filas: (string | number)[][] = [["Reporte", empresa, r.periodo.etiqueta, `${r.periodo.desde} a ${r.periodo.hasta}`, moneda], []];
+export function csvDeReporte(r: Reporte, empresa: string, moneda: string, t: (texto: string) => string = (x) => x): string {
+  const filas: (string | number)[][] = [["Reporte", empresa, r.periodo.etiqueta, `${r.periodo.desde}${t(" a ")}${r.periodo.hasta}`, moneda], []];
   if (r.finanzas) {
     filas.push(["Resumen por mes", "Ingresos", "Gastos", "Utilidad"]);
     r.periodo.meses.forEach((m, i) => filas.push([m, pesos(r.finanzas!.ingresos[i]), pesos(r.finanzas!.gastos[i]), pesos(r.finanzas!.ingresos[i] - r.finanzas!.gastos[i])]));
@@ -23,5 +23,5 @@ export function csvDeReporte(r: Reporte, empresa: string, moneda: string): strin
     filas.push(["Ventas por canal", "Importe"], ...r.ventas.porOrigen.map((p) => [p.etiqueta, pesos(p.centavos)]), []);
     filas.push(["Embarcación", "Reservas", "Ventas", "Gastos", "Resultado"], ...r.ventas.porEmbarcacion.map((e) => [e.nombre, e.reservas, pesos(e.ventas), pesos(e.gastos), pesos(e.resultado)]));
   }
-  return "﻿" + filas.map((f) => f.map(celda).join(",")).join("\r\n") + "\r\n";
+  return "﻿" + filas.map((f) => f.map((c) => celda(typeof c === "string" && c !== empresa ? t(c) : c)).join(",")).join("\r\n") + "\r\n";
 }

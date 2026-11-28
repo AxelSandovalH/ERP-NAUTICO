@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useRef } from "react";
 
 const FOTOS = [
@@ -13,6 +14,7 @@ const entre01 = (n: number) => Math.min(1, Math.max(0, n));
 /** Cuatro fotos que suben una tras otra conforme se baja por la página, mientras cada imagen se va acercando a su encuadre.
  *  Con "menos movimiento" quedan quietas. */
 export function Galeria() {
+  const tr = useT();
   const lista = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -56,8 +58,8 @@ export function Galeria() {
         <li key={f.foto}>
           <figure className="relative aspect-[4/5] origin-bottom overflow-hidden rounded-2xl bg-white/5 will-change-transform md:rounded-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/media/v2/barco-${f.foto}.jpg`} alt={f.alt} loading="lazy" width={1000} height={1250} className="absolute inset-0 h-full w-full object-cover" />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-4 pt-12 text-sm font-semibold text-white md:p-6 md:pt-16">{f.pie}</figcaption>
+            <img src={`/media/v2/barco-${f.foto}.jpg`} alt={tr(f.alt)} loading="lazy" width={1000} height={1250} className="absolute inset-0 h-full w-full object-cover" />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-4 pt-12 text-sm font-semibold text-white md:p-6 md:pt-16">{tr(f.pie)}</figcaption>
           </figure>
         </li>
       ))}

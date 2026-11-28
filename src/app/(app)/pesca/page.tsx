@@ -1,5 +1,9 @@
 import { Catalogo } from "@/components/actividades/paginas/catalogo";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Pesca · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Pesca")} · FleetNautic` };
+}
 
 export default function Pagina() { return <Catalogo m="pesca" />; }

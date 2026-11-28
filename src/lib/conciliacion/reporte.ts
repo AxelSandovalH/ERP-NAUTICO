@@ -12,7 +12,7 @@ export type EntradaReporte = {
   soloSistema: { fecha: string; texto: string; montoCentavos: number }[];
 };
 
-export function csvDeReporte(r: EntradaReporte): string {
+export function csvDeReporte(r: EntradaReporte, t: (texto: string) => string = (x) => x): string {
   const filas: (string | number)[][] = [
     ["Conciliación bancaria", r.cuenta, r.mes, r.moneda], [],
     ["Saldo del banco", pesos(r.saldoBancoCentavos)], ["Saldo en el sistema", pesos(r.saldoSistemaCentavos)],
@@ -21,5 +21,5 @@ export function csvDeReporte(r: EntradaReporte): string {
     ...r.soloBanco.map((l) => ["Solo en el banco", l.fecha, l.descripcion, pesos(l.montoCentavos), l.estado]),
     ...r.soloSistema.map((c) => ["Solo en el sistema", c.fecha, c.texto, pesos(c.montoCentavos), ""]),
   ];
-  return "﻿" + filas.map((f) => f.map(celda).join(",")).join("\r\n") + "\r\n";
+  return "﻿" + filas.map((f) => f.map((c) => celda(typeof c === "string" ? t(c) : c)).join(",")).join("\r\n") + "\r\n";
 }

@@ -57,6 +57,15 @@ npm run test:db      # integración (RLS, anti-doble-reserva) contra un Postgres
 
 **Auth.** Supabase Auth (correo + contraseña) con `@supabase/ssr`: cookies de sesión gestionadas por Supabase y refrescadas en `proxy.ts`. `getSesion()` valida el token con `auth.getUser()` y resuelve `Usuario` por `supabaseId`, exigiendo usuario y tenant activos. La `service_role` key solo se usa en servidor para dar de alta usuarios (registro con rollback, Configuración y seed).
 
+## Idiomas (español / inglés)
+
+El selector ES/EN guarda la elección en la cookie `idioma` (por defecto español); las URL no cambian. El texto en español es la clave:
+
+- Componentes de servidor: `const tr = await getT()` (`@/lib/i18n/server`). Cliente: `const tr = useT()` (`@/lib/i18n/client`).
+- Escribe `tr("Guardar")` o `tr("Hola, {0}", { 0: nombre })` y agrega la traducción en `src/lib/i18n/en.ts`. Lo que falte se muestra en español.
+- Los mensajes de server actions y `lib/` se quedan en español y se traducen al mostrarse (`tr(estado.error)`), incluidos los que llevan huecos.
+- Lo capturado en la base de datos (nombres, categorías sembradas, notas) no se traduce.
+
 ## Pendiente antes de producción
 
 - Recuperación de contraseña (flujo de Supabase) y SMTP propio para los correos de Auth; límites de intentos ya vienen de Supabase, revisa su configuración.

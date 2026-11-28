@@ -1,6 +1,10 @@
 import { SalidaDetalle } from "@/components/actividades/paginas/salida-detalle";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Salida · Buceo · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Salida · Buceo")} · FleetNautic` };
+}
 
 export default async function Pagina({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

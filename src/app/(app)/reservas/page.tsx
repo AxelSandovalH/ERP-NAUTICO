@@ -7,10 +7,15 @@ import { aDate, dinero, esIso, hoyIso } from "@/lib/fechas";
 import { minutosAHora } from "@/lib/reservas/disponibilidad";
 import { ESTADOS_RESERVA, TONO_RESERVA } from "@/lib/etiquetas";
 import { BotonLink, Insignia, PageHeader, Tabla, Td, Th, Vacio } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Reservas · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Reservas")} · FleetNautic` };
+}
 
 export default async function ReservasPage({ searchParams }: { searchParams: Promise<{ estado?: string; desde?: string; q?: string }> }) {
+  const tr = await getT();
   const sp = await searchParams;
   const s = await requireModulo("reservas");
   const desde = esIso(sp.desde) ? sp.desde : hoyIso(s.zonaHoraria);
@@ -25,22 +30,21 @@ export default async function ReservasPage({ searchParams }: { searchParams: Pro
     tx.reserva.findMany({ where, orderBy: [{ fecha: "asc" }, { inicioMin: "asc" }], take: 200, include: { cliente: true, embarcacion: true, pagos: true } }));
   return (
     <>
-      <PageHeader titulo="Reservas" sub={`Desde ${desde}`}
-        acciones={puede(s.rol, "reservas:escribir") && <BotonLink href="/reservas/nueva">Nueva reserva</BotonLink>} />
+      <PageHeader titulo={tr("Reservas")} sub={tr("Desde {0}", { 0: desde })}
+        acciones={puede(s.rol, "reservas:escribir") && <BotonLink href="/reservas/nueva">{tr("Nueva reserva")}</BotonLink>} />
       <form className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="text-sm">Desde<input name="desde" type="date" defaultValue={desde} className="mt-1 block rounded-lg border border-line bg-surface px-3 py-2" /></label>
-        <label className="text-sm">Estado
-          <select name="estado" defaultValue={estado ?? ""} className="mt-1 block rounded-lg border border-line bg-surface px-3 py-2">
-            <option value="">Todos</option>
-            {Object.entries(ESTADOS_RESERVA).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        <label className="text-sm">{tr("Desde")}<input name="desde" type="date" defaultValue={desde} className="mt-1 block rounded-lg border border-line bg-surface px-3 py-2" /></label>
+        <label className="text-sm">{tr("Estado")}<select name="estado" defaultValue={estado ?? ""} className="mt-1 block rounded-lg border border-line bg-surface px-3 py-2">
+            <option value="">{tr("Todos")}</option>
+            {Object.entries(ESTADOS_RESERVA).map(([k, l]) => <option key={k} value={k}>{tr(l)}</option>)}
           </select>
         </label>
-        <label className="text-sm">Cliente o folio<input name="q" defaultValue={q} className="mt-1 block rounded-lg border border-line bg-surface px-3 py-2" /></label>
-        <button className="rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium hover:bg-brand-soft">Filtrar</button>
+        <label className="text-sm">{tr("Cliente o folio")}<input name="q" defaultValue={q} className="mt-1 block rounded-lg border border-line bg-surface px-3 py-2" /></label>
+        <button className="rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium hover:bg-brand-soft">{tr("Filtrar")}</button>
       </form>
-      {reservas.length === 0 ? <Vacio>No hay reservas con estos filtros.</Vacio> : (
+      {reservas.length === 0 ? <Vacio>{tr("No hay reservas con estos filtros.")}</Vacio> : (
         <Tabla>
-          <thead><tr><Th>Folio</Th><Th>Fecha</Th><Th>Horario</Th><Th>Embarcación</Th><Th>Cliente</Th><Th>Estado</Th><Th>Saldo</Th></tr></thead>
+          <thead><tr><Th>{tr("Folio")}</Th><Th>{tr("Fecha")}</Th><Th>{tr("Horario")}</Th><Th>{tr("Embarcación")}</Th><Th>{tr("Cliente")}</Th><Th>{tr("Estado")}</Th><Th>{tr("Saldo")}</Th></tr></thead>
           <tbody>
             {reservas.map((r) => {
               const saldo = r.totalCentavos - r.pagos.reduce((a, p) => a + p.montoCentavos, 0);
@@ -51,8 +55,8 @@ export default async function ReservasPage({ searchParams }: { searchParams: Pro
                   <Td>{minutosAHora(r.inicioMin)}–{minutosAHora(r.finMin)}</Td>
                   <Td><span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: r.embarcacion.color }} />{r.embarcacion.nombre}</Td>
                   <Td>{r.cliente.nombre}</Td>
-                  <Td><Insignia tono={TONO_RESERVA[r.estado]}>{ESTADOS_RESERVA[r.estado]}</Insignia></Td>
-                  <Td>{r.estado === "CANCELADA" ? "—" : saldo === 0 ? <Insignia tono="verde">Pagada</Insignia> : dinero(saldo, s.moneda)}</Td>
+                  <Td><Insignia tono={TONO_RESERVA[r.estado]}>{tr(ESTADOS_RESERVA[r.estado])}</Insignia></Td>
+                  <Td>{r.estado === "CANCELADA" ? "—" : saldo === 0 ? <Insignia tono="verde">{tr("Pagada")}</Insignia> : dinero(saldo, s.moneda)}</Td>
                 </tr>
               );
             })}

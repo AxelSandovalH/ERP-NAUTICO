@@ -6,18 +6,23 @@ import { BotonLink, Card, Insignia, PageHeader, Vacio } from "@/components/ui";
 import { FotoAjustada } from "@/components/foto-ajustada";
 import { urlFoto } from "@/lib/storage/reglas";
 import { ESTADOS_EMBARCACION, TIPOS_EMBARCACION } from "@/lib/etiquetas";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Flota · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Flota")} · FleetNautic` };
+}
 
 export default async function FlotaPage() {
+  const tr = await getT();
   const s = await requireModulo("flota");
   const flota = await withTenant(s.tenantId, (tx) =>
     tx.embarcacion.findMany({ orderBy: { nombre: "asc" }, include: { _count: { select: { tarifas: true } } } }));
   return (
     <div>
-      <PageHeader titulo="Flota" sub={`${flota.length} embarcaciones`}
-        acciones={puede(s.rol, "flota:escribir") && <BotonLink href="/flota/nueva">Nueva embarcación</BotonLink>} />
-      {flota.length === 0 ? <Vacio>Aún no registras embarcaciones.</Vacio> : (
+      <PageHeader titulo={tr("Flota")} sub={tr("{0} embarcaciones", { 0: flota.length })}
+        acciones={puede(s.rol, "flota:escribir") && <BotonLink href="/flota/nueva">{tr("Nueva embarcación")}</BotonLink>} />
+      {flota.length === 0 ? <Vacio>{tr("Aún no registras embarcaciones.")}</Vacio> : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {flota.map((e) => (
             <Link key={e.id} href={`/flota/${e.id}`} className="block">
@@ -31,13 +36,13 @@ export default async function FlotaPage() {
                     <h2 className="font-semibold">{e.nombre}</h2>
                   </div>
                   <Insignia tono={e.estado === "ACTIVA" ? "verde" : e.estado === "MANTENIMIENTO" ? "ambar" : "gris"}>
-                    {ESTADOS_EMBARCACION[e.estado]}
+                    {tr(ESTADOS_EMBARCACION[e.estado])}
                   </Insignia>
                 </div>
                 <p className="mt-2 text-sm text-muted">
-                  {TIPOS_EMBARCACION[e.tipo]} · hasta {e.capacidad} pax{e.esloraPies ? ` · ${e.esloraPies} ft` : ""}
+                  {tr(TIPOS_EMBARCACION[e.tipo])}{tr(" · hasta ")}{e.capacidad} pax{e.esloraPies ? ` · ${e.esloraPies} ft` : ""}
                 </p>
-                <p className="mt-1 text-xs text-muted">{e._count.tarifas} tarifas</p>
+                <p className="mt-1 text-xs text-muted">{e._count.tarifas}{tr(" tarifas")}</p>
               </Card>
             </Link>
           ))}

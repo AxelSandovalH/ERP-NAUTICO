@@ -9,10 +9,15 @@ import { BotonAccion } from "@/components/boton-accion";
 import { CeldaTurno, type OpcionTurno } from "@/components/horarios/celda-turno";
 import { SubnavHorarios } from "@/components/horarios/subnav";
 import { asignarAccion, copiarSemanaAccion, publicarAccion } from "./actions";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Horarios · FleetNautic" };
+export async function generateMetadata() {
+  const tr = await getT();
+  return { title: `${tr("Horarios")} · FleetNautic` };
+}
 
 export default async function HorariosPage({ searchParams }: { searchParams: Promise<{ semana?: string }> }) {
+  const tr = await getT();
   const q = await searchParams;
   const s = await requireModulo("horarios", "horarios:administrar");
   const hoy = hoyIso(s.zonaHoraria);
@@ -34,39 +39,39 @@ export default async function HorariosPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader titulo="Horarios" sub={`Semana del ${rango}`} />
+      <PageHeader titulo={tr("Horarios")} sub={tr("Semana del {0}", { 0: rango })} />
       <SubnavHorarios activo="/horarios" />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm">
-          <Link href={`/horarios?semana=${sumarDias(lunes, -7)}`} className="rounded-lg border border-line px-3 py-1.5 hover:bg-brand-soft" aria-label="Semana anterior">←</Link>
-          <Link href={`/horarios?semana=${lunesDe(hoy)}`} className="rounded-lg border border-line px-3 py-1.5 hover:bg-brand-soft">Esta semana</Link>
-          <Link href={`/horarios?semana=${sumarDias(lunes, 7)}`} className="rounded-lg border border-line px-3 py-1.5 hover:bg-brand-soft" aria-label="Semana siguiente">→</Link>
+          <Link href={`/horarios?semana=${sumarDias(lunes, -7)}`} className="rounded-lg border border-line px-3 py-1.5 hover:bg-brand-soft" aria-label={tr("Semana anterior")}>←</Link>
+          <Link href={`/horarios?semana=${lunesDe(hoy)}`} className="rounded-lg border border-line px-3 py-1.5 hover:bg-brand-soft">{tr("Esta semana")}</Link>
+          <Link href={`/horarios?semana=${sumarDias(lunes, 7)}`} className="rounded-lg border border-line px-3 py-1.5 hover:bg-brand-soft" aria-label={tr("Semana siguiente")}>→</Link>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {publicada ? <Insignia tono="verde">Publicada</Insignia> : <Insignia tono="ambar">Borrador: el equipo aún no la ve</Insignia>}
-          <BotonAccion etiqueta="Copiar semana anterior" accion={copiarSemanaAccion.bind(null, sumarDias(lunes, -7), lunes)} confirmar="Se copiará lo planeado la semana anterior a los días que estén vacíos. ¿Continuar?" />
+          {publicada ? <Insignia tono="verde">{tr("Publicada")}</Insignia> : <Insignia tono="ambar">{tr("Borrador: el equipo aún no la ve")}</Insignia>}
+          <BotonAccion etiqueta={tr("Copiar semana anterior")} accion={copiarSemanaAccion.bind(null, sumarDias(lunes, -7), lunes)} confirmar={tr("Se copiará lo planeado la semana anterior a los días que estén vacíos. ¿Continuar?")} />
           {publicada
-            ? <BotonAccion etiqueta="Retirar publicación" variante="peligro" accion={publicarAccion.bind(null, lunes, false)} confirmar="El equipo dejará de ver esta semana. ¿Retirarla?" />
-            : <BotonAccion etiqueta="Publicar semana" variante="primario" accion={publicarAccion.bind(null, lunes, true)} />}
+            ? <BotonAccion etiqueta={tr("Retirar publicación")} variante="peligro" accion={publicarAccion.bind(null, lunes, false)} confirmar={tr("El equipo dejará de ver esta semana. ¿Retirarla?")} />
+            : <BotonAccion etiqueta={tr("Publicar semana")} variante="primario" accion={publicarAccion.bind(null, lunes, true)} />}
         </div>
       </div>
-      {publicada && <p className="mb-3 text-xs text-muted">Esta semana está publicada: cualquier cambio que hagas lo ve el equipo de inmediato.</p>}
+      {publicada && <p className="mb-3 text-xs text-muted">{tr("Esta semana está publicada: cualquier cambio que hagas lo ve el equipo de inmediato.")}</p>}
 
       {personas.length === 0 ? (
-        <Vacio>Aún no hay personas en el equipo. Agrégalas en <Link href="/horarios/equipo" className="text-brand">Equipo</Link>.</Vacio>
+        <Vacio>{tr("Aún no hay personas en el equipo. Agrégalas en ")}<Link href="/horarios/equipo" className="text-brand">{tr("Equipo")}</Link>.</Vacio>
       ) : (
         <>
-          {plantillas.length === 0 && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">Crea tus turnos tipo (Mañana, Tarde…) en <Link href="/horarios/turnos" className="font-medium underline">Turnos</Link> para poder asignarlos. Mientras tanto solo puedes marcar descansos y ausencias.</p>}
+          {plantillas.length === 0 && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">{tr("Crea tus turnos tipo (Mañana, Tarde…) en ")}<Link href="/horarios/turnos" className="font-medium underline">{tr("Turnos")}</Link>{tr(" para poder asignarlos. Mientras tanto solo puedes marcar descansos y ausencias.")}</p>}
           <div className="overflow-x-auto rounded-xl border border-line bg-surface">
             <table className="w-full min-w-[72rem] text-left text-sm">
               <thead>
                 <tr>
-                  <th className="sticky left-0 border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">Persona</th>
+                  <th className="sticky left-0 border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted">{tr("Persona")}</th>
                   {dias.map((d, i) => (
-                    <th key={d} className={`border-b border-line px-2 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted ${d === hoy ? "bg-brand-soft" : ""}`}>{NOMBRES_DIA[i]} {d.slice(8)}</th>
+                    <th key={d} className={`border-b border-line px-2 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted ${d === hoy ? "bg-brand-soft" : ""}`}>{tr(NOMBRES_DIA[i])} {d.slice(8)}</th>
                   ))}
-                  <th className="border-b border-line px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted">Horas</th>
+                  <th className="border-b border-line px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted">{tr("Horas")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -93,16 +98,14 @@ export default async function HorariosPage({ searchParams }: { searchParams: Pro
               </tbody>
               <tfoot>
                 <tr>
-                  <td className="sticky left-0 bg-surface px-4 py-2 text-xs text-muted">En turno</td>
+                  <td className="sticky left-0 bg-surface px-4 py-2 text-xs text-muted">{tr("En turno")}</td>
                   {enTurnoPorDia.map((n, i) => <td key={dias[i]} className="px-3 py-2 text-xs text-muted">{n}</td>)}
                   <td />
                 </tr>
               </tfoot>
             </table>
           </div>
-          <Card className="mt-4 text-xs text-muted">
-            Elige en cada casilla el turno, un descanso o una ausencia; se guarda al instante. Un cambio en un turno tipo (Turnos) no mueve lo que ya asignaste.
-          </Card>
+          <Card className="mt-4 text-xs text-muted">{tr("Elige en cada casilla el turno, un descanso o una ausencia; se guarda al instante. Un cambio en un turno tipo (Turnos) no mueve lo que ya asignaste.")}</Card>
         </>
       )}
     </>
