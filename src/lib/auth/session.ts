@@ -25,14 +25,16 @@ export type Sesion = {
   modulos: ModuloId[];
 };
 
-/** Sesión actual: Supabase Auth valida el token (getUser consulta al servidor de
- *  Auth, no confía solo en la cookie) y luego se resuelve el usuario/tenant en
- *  nuestra BD, exigiendo que ambos estén activos. Memoizada por request. */
+/** Sesión actual: la firma del token de Supabase Auth se verifica aquí mismo (getClaims, con las claves públicas
+ *  del proyecto en caché: sin viaje de red) y luego se resuelve el usuario/tenant en nuestra BD en una sola consulta,
+ *  exigiendo que ambos estén activos. Eso corta el acceso de inmediato a quien se desactive; un token ya emitido
+ *  de una cuenta borrada en Auth solo vale hasta que expira. Memoizada por request. */
 export const getSesion = cache(async (): Promise<Sesion | null> => {
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
-  const u = await prisma.usuario.findUnique({ where: { supabaseId: data.user.id }, include: { tenant: true } });
+  const { data, error } = await supabase.auth.getClaims();
+  const supabaseId = data?.claims.sub;
+  if (error || !supabaseId) return null;
+  const u = await prisma.usuario.findUnique({ where: { supabaseId }, include: { tenant: true } });
   if (!u || !u.activo || !u.tenant.activo) return null;
   return {
     usuarioId: u.id,

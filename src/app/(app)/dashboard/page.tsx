@@ -34,34 +34,38 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const hoy = hoyIso(s.zonaHoraria);
   const mes = mesDe(hoy);
   const tieneReservas = s.modulos.includes("reservas");
-  const datos = tieneReservas
-    ? await withTenant(s.tenantId, async (tx) => {
-        const activas = { estado: { not: "CANCELADA" as const } };
-        const rangoMes = { gte: aDate(`${mes}-01`), lt: aDate(`${sumarMeses(mes, 1)}-01`) };
-        // Secuencial: una transacción usa un solo cliente de pg
-        const hoyRes = await tx.reserva.findMany({ where: { fecha: aDate(hoy), ...activas }, orderBy: { inicioMin: "asc" }, include: { cliente: true, embarcacion: true } });
-        const proximas = await tx.reserva.count({ where: { fecha: { gt: aDate(hoy) }, estado: { in: ["PENDIENTE", "CONFIRMADA"] } } });
-        const delMes = await tx.reserva.aggregate({ where: { fecha: rangoMes, ...activas }, _sum: { totalCentavos: true }, _count: true });
-        const pagosMes = await tx.pago.aggregate({ where: { reserva: { fecha: rangoMes } }, _sum: { montoCentavos: true } });
-        return { hoyRes, proximas, totalMes: delMes._sum.totalCentavos ?? 0, nMes: delMes._count, cobradoMes: pagosMes._sum.montoCentavos ?? 0 };
-      })
-    : null;
-  // Resumen financiero del mes (solo con el módulo de reportes); se calcula aparte para no encarecer a quien no lo tiene
+  // Verifica qué bloques se muestran
   const verReportes = s.modulos.includes("reportes") && (s.modulos.includes("gastos") || s.modulos.includes("ingresos"));
-  const fin = verReportes ? (await withTenant(s.tenantId, (tx) => reporteDe(tx, periodoDe("este_mes", hoy), { finanzas: true, reservas: false }))).finanzas : null;
-  // Gráficas de los últimos 6 meses (requieren el módulo de reportes)
   const verFinanzas = s.modulos.includes("gastos") || s.modulos.includes("ingresos");
-  const graficas = s.modulos.includes("reportes") && (verFinanzas || tieneReservas)
-    ? await withTenant(s.tenantId, async (tx) => {
-        const periodo = periodoDe("seis_meses", hoy);
-        const rep = await reporteDe(tx, periodo, { finanzas: verFinanzas, reservas: tieneReservas });
-        const cats = await tx.categoria.findMany({ select: { nombre: true, color: true } });
-        const flota = await tx.embarcacion.findMany({ select: { id: true, color: true } });
-        return { rep, periodo, colorCat: new Map(cats.map((c) => [c.nombre, c.color])), colorEmb: new Map(flota.map((e) => [e.id, e.color])) };
-      }, { timeoutMs: 60_000 })
-    : null;
+  const verGraficas = s.modulos.includes("reportes") && (verFinanzas || tieneReservas);
   const verInventario = s.modulos.includes("inventario") && puede(s.rol, "inventario:ver");
-  const porReabastecer = verInventario ? await withTenant(s.tenantId, (tx) => contarPorReabastecer(tx)) : 0;
+  // Cada bloque va en su propia transacción y todas corren a la vez (una transacción usa una sola conexión: dentro de una las consultas son secuenciales)
+  const [datos, fin, graficas, porReabastecer] = await Promise.all([
+    tieneReservas
+      ? withTenant(s.tenantId, async (tx) => {
+          const activas = { estado: { not: "CANCELADA" as const } };
+          const rangoMes = { gte: aDate(`${mes}-01`), lt: aDate(`${sumarMeses(mes, 1)}-01`) };
+          const hoyRes = await tx.reserva.findMany({ where: { fecha: aDate(hoy), ...activas }, orderBy: { inicioMin: "asc" }, include: { cliente: true, embarcacion: true } });
+          const proximas = await tx.reserva.count({ where: { fecha: { gt: aDate(hoy) }, estado: { in: ["PENDIENTE", "CONFIRMADA"] } } });
+          const delMes = await tx.reserva.aggregate({ where: { fecha: rangoMes, ...activas }, _sum: { totalCentavos: true }, _count: true });
+          const pagosMes = await tx.pago.aggregate({ where: { reserva: { fecha: rangoMes } }, _sum: { montoCentavos: true } });
+          return { hoyRes, proximas, totalMes: delMes._sum.totalCentavos ?? 0, nMes: delMes._count, cobradoMes: pagosMes._sum.montoCentavos ?? 0 };
+        })
+      : null,
+    // Resumen financiero del mes (solo con el módulo de reportes); aparte para no encarecer a quien no lo tiene
+    verReportes ? withTenant(s.tenantId, (tx) => reporteDe(tx, periodoDe("este_mes", hoy), { finanzas: true, reservas: false })).then((r) => r.finanzas) : null,
+    // Gráficas de los últimos 6 meses
+    verGraficas
+      ? withTenant(s.tenantId, async (tx) => {
+          const periodo = periodoDe("seis_meses", hoy);
+          const rep = await reporteDe(tx, periodo, { finanzas: verFinanzas, reservas: tieneReservas });
+          const cats = await tx.categoria.findMany({ select: { nombre: true, color: true } });
+          const flota = await tx.embarcacion.findMany({ select: { id: true, color: true } });
+          return { rep, periodo, colorCat: new Map(cats.map((c) => [c.nombre, c.color])), colorEmb: new Map(flota.map((e) => [e.id, e.color])) };
+        }, { timeoutMs: 60_000 })
+      : null,
+    verInventario ? withTenant(s.tenantId, (tx) => contarPorReabastecer(tx)) : 0,
+  ]);
   return (
     <>
       <PageHeader titulo={tr("Hola, {0}", { 0: s.nombre.split(" ")[0] })} sub={s.tenantNombre} />

@@ -20,13 +20,19 @@ export function VideoFondo({ src, poster, movil, alt = "", className = "", prior
     const ahorro = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     if (ahorro || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const fuente = movil && window.matchMedia("(max-width: 767px)").matches ? movil.src : src;
+    let visible = false;
+    const reproducir = () => { if (visible && v.paused) v.play().catch(() => {}); };
+    // Con el modo de bajo consumo (iPhone) el video no puede arrancar solo: se intenta otra vez al primer toque
+    const toques = ["touchend", "click"] as const;
+    toques.forEach((t) => document.addEventListener(t, reproducir, { passive: true }));
     const o = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) { v.pause(); return; }
+      visible = e.isIntersecting;
+      if (!visible) { v.pause(); return; }
       if (!v.getAttribute("src")) v.src = fuente;
-      v.play().catch(() => {});
+      reproducir();
     }, { rootMargin: "150px" });
     o.observe(v);
-    return () => o.disconnect();
+    return () => { o.disconnect(); toques.forEach((t) => document.removeEventListener(t, reproducir)); };
   }, [src, movil]);
 
   return (
